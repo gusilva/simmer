@@ -64,8 +64,22 @@ func (m *physicalAndroidManager) ListDevices(_ context.Context) ([]Device, error
 		}
 
 		d, ok := bySerial[serial]
+
+		var state gadb.DeviceState
+		if ok {
+			var stateErr error
+			state, stateErr = d.State()
+			// gadb reports an unauthorized device as listed, with a state
+			// lookup error mentioning "unauthorized" — not as missing.
+			if stateErr != nil && strings.Contains(stateErr.Error(), "unauthorized") {
+				ok = false
+			} else if stateErr != nil {
+				continue
+			}
+		}
+
 		if !ok {
-			// Serial visible but no attrs — typically unauthorized.
+			// Serial visible but unusable — unauthorized.
 			out = append(out, Device{
 				ID:       serial,
 				Name:     "(unauthorized — accept USB prompt on device)",
@@ -77,8 +91,7 @@ func (m *physicalAndroidManager) ListDevices(_ context.Context) ([]Device, error
 			continue
 		}
 
-		state, err := d.State()
-		if err != nil || state == gadb.StateOffline || state == gadb.StateDisconnected || state == gadb.StateUnknown {
+		if state == gadb.StateOffline || state == gadb.StateDisconnected || state == gadb.StateUnknown {
 			continue
 		}
 
