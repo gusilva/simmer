@@ -8,7 +8,12 @@ platforms = ["macos"]
 [[actions]]
 id = "open"
 title = "Simmer"
-command = ["herdr", "plugin", "pane", "open", "--plugin", "gusilva.simmer", "--entrypoint", "simmer"]
+command = [
+  "/bin/sh",
+  "-c",
+  'exec "$HERDR_BIN_PATH" plugin pane open --plugin gusilva.simmer --entrypoint simmer'
+]
+
 
 [[panes]]
 id = "simmer"
