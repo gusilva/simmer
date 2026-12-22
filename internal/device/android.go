@@ -15,6 +15,7 @@ import (
 	"sort"
 	"strings"
 	"sync"
+	"syscall"
 
 	"github.com/electricbubble/gadb"
 
@@ -42,13 +43,15 @@ func (m *androidManager) Platform() Platform { return PlatformAndroid }
 // Kind marks this manager as handling virtual devices (emulators only).
 func (m *androidManager) Kind() DeviceKind { return KindVirtual }
 
-// Boot launches the emulator for the given AVD name. The emulator process is
-// started detached (we don't wait for it) because it runs until explicitly
-// closed; the context is intentionally not forwarded to the child process so
-// the 30-second boot timeout doesn't kill the emulator window.
+// Boot launches the emulator in its own OS session, so terminal hangups and
+// signals to Simmer's process group cannot shut it down. Starting it without
+// waiting alone does not provide that isolation. The context is intentionally
+// not forwarded: returning from Boot or timing out must not kill the emulator.
 func (m *androidManager) Boot(_ context.Context, id string) error {
 	args := []string{"-avd", id}
 	cmd := exec.Command("emulator", args...)
+	cmd.SysProcAttr = &syscall.SysProcAttr{Setsid: true}
+	// Nil stdio connects to /dev/null rather than the TUI's terminal.
 	err := cmd.Start()
 	m.logger.LogStart("emulator", args, err)
 	if err != nil {
