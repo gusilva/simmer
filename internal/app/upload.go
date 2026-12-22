@@ -127,3 +127,13 @@ func (m *model) uploadFinished(msg uploadDoneMsg) tea.Cmd {
 	}
 	return tea.Batch(status, m.loadSubtreeCmd(msg.Device, msg.Dir))
 }
+
+// cleanUploadDir trims what a typed path commonly carries (spaces, a final
+// slash) without ever resolving "..", which would widen the destination.
+func cleanUploadDir(v string) string {
+	v = strings.TrimSpace(v)
+	if len(v) > 1 {
+		v = strings.TrimRight(v, "/")
+	}
+	return v
+}

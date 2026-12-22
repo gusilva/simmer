@@ -183,5 +183,10 @@ func (m model) newView(content string) tea.View {
 	v.WindowTitle = "Simmer"
 	v.BackgroundColor = ui.ColorBg
 	v.KeyboardEnhancements.ReportAllKeysAsEscapeCodes = true
+	// Reporting every key as an escape code drops the typed character: Shift+/
+	// arrives as "/" + Shift unless the terminal also sends the text (or the
+	// shifted key), so "?" would never reach the help binding.
+	v.KeyboardEnhancements.ReportAssociatedText = true
+	v.KeyboardEnhancements.ReportAlternateKeys = true
 	return v
 }

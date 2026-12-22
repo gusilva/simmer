@@ -28,8 +28,16 @@ esac`
 	dev := device.Device{ID: "chosen", Platform: device.PlatformAndroid, Status: device.StatusRunning}
 	m := newTestModel()
 	m.mainPane.SetDevice(&dev, nil)
-	next, cmd := m.update(ui.ChooseUploadMsg{Device: dev, Dir: "/sdcard/Books"})
+	next, _ := m.update(ui.ChooseUploadMsg{Device: dev, Dir: "/sdcard/Books"})
+	m = next.(model)
+	if m.textPromptModal == nil {
+		t.Fatal("expected the destination folder prompt")
+	}
+	next, cmd := m.update(ui.TextPromptSubmittedMsg{Kind: ui.TextPromptUploadDir, Device: dev, Value: " /sdcard/Books/ "})
 	src := cmd().(uploadSourceMsg)
+	if src.Dir != "/sdcard/Books" {
+		t.Fatalf("destination = %q", src.Dir)
+	}
 	m = next.(model)
 	defer m.endUpload()
 	if src.err != nil || src.local != "/tmp/My File " {

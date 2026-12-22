@@ -13,13 +13,14 @@ func TestFilesUploadAction(t *testing.T) {
 		name, path                 string
 		platform                   device.Platform
 		dir, running, search, want bool
+		wantDir                    string
 	}{
-		{"shared folder", "/sdcard/Download", device.PlatformAndroid, true, true, false, true},
-		{"file", "/sdcard/readme", device.PlatformAndroid, false, true, false, false},
-		{"app storage", "/data/data/com.example", device.PlatformAndroid, true, true, false, false},
-		{"iOS", "/sdcard/Download", device.PlatformIOS, true, true, false, false},
-		{"offline", "/sdcard/Download", device.PlatformAndroid, true, false, false, false},
-		{"hidden by search", "/sdcard/Download", device.PlatformAndroid, true, true, true, false},
+		{"shared folder", "/sdcard/Pictures", device.PlatformAndroid, true, true, false, true, "/sdcard/Pictures"},
+		{"file", "/sdcard/readme", device.PlatformAndroid, false, true, false, true, DefaultUploadDir},
+		{"app storage", "/data/data/com.example", device.PlatformAndroid, true, true, false, true, DefaultUploadDir},
+		{"iOS", "/sdcard/Download", device.PlatformIOS, true, true, false, false, ""},
+		{"offline", "/sdcard/Download", device.PlatformAndroid, true, false, false, false, ""},
+		{"hidden by search", "/sdcard/Download", device.PlatformAndroid, true, true, true, false, ""},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			m := NewMainPane()
@@ -40,7 +41,7 @@ func TestFilesUploadAction(t *testing.T) {
 			}
 			if cmd != nil {
 				msg := cmd().(ChooseUploadMsg)
-				if msg.Dir != tc.path || msg.Device.ID != "active" {
+				if msg.Dir != tc.wantDir || msg.Device.ID != "active" {
 					t.Fatalf("target = %+v", msg)
 				}
 			}

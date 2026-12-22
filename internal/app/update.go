@@ -1,6 +1,7 @@
 package app
 
 import (
+	"fmt"
 	"io"
 	"path/filepath"
 	"time"
@@ -447,7 +448,15 @@ func (m model) update(msg tea.Msg) (tea.Model, tea.Cmd) {
 		if m.stopUpload != nil || !m.sameFilesDevice(msg.Device) {
 			return m, nil
 		}
-		cmd := m.chooseUploadCmd(msg)
+		dev := msg.Device
+		modal, cmd := ui.NewTextPromptModal(ui.TextPromptUploadDir, "Upload to folder on "+dev.Name,
+			ui.DefaultUploadDir, msg.Dir, dev, device.App{}, func(v string) error {
+				if !device.CanUploadTo(dev, cleanUploadDir(v)) {
+					return fmt.Errorf("use a shared-storage folder, e.g. %s", ui.DefaultUploadDir)
+				}
+				return nil
+			})
+		m.textPromptModal = &modal
 		return m, cmd
 
 	case uploadSourceMsg:
@@ -614,6 +623,12 @@ func (m model) update(msg tea.Msg) (tea.Model, tea.Cmd) {
 	case ui.TextPromptSubmittedMsg:
 		m.textPromptModal = nil
 		switch msg.Kind {
+		case ui.TextPromptUploadDir:
+			if m.stopUpload != nil || !m.sameFilesDevice(msg.Device) {
+				return m, nil
+			}
+			cmd := m.chooseUploadCmd(ui.ChooseUploadMsg{Device: msg.Device, Dir: cleanUploadDir(msg.Value)})
+			return m, cmd
 		case ui.TextPromptReversePort:
 			return m, tea.Batch(m.reversePortCmd(msg.Device, msg.Value), m.setStatus("Reversing tcp:"+msg.Value+"…", ui.StatusInfo))
 		case ui.TextPromptBundler:

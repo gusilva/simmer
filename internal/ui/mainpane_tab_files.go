@@ -283,7 +283,7 @@ func (m MainPane) renderPreviewPane(w, h int) []string {
 				Background(ColorBg).
 				Render(body))
 		}
-		if sel.IsDir && m.active != nil && device.CanUploadTo(*m.active, sel.Path) && !m.filesFiltering {
+		if m.UploadFileCmd() != nil {
 			lines = append(lines, " "+lipgloss.NewStyle().Foreground(ColorAccent).Background(ColorBg).Render("u → Upload file…"))
 		}
 		// SQLite viewer hint
@@ -412,23 +412,29 @@ func formatSize(b int64) string {
 	}
 }
 
-// ChooseUploadMsg captures the highlighted destination before opening the
-// native chooser. Sidebar selection can differ from the loaded device.
+// ChooseUploadMsg asks the parent to let the user pick the destination folder.
+// Dir is only the suggestion: the highlighted shared-storage folder, or
+// DefaultUploadDir when something else is highlighted.
 type ChooseUploadMsg struct {
 	Device device.Device
 	Dir    string
 }
 
-// UploadFileCmd is shared by the folder menu and keyboard shortcut. Hidden
-// tree rows (behind a search or text input) are never upload destinations.
+// DefaultUploadDir is suggested when the highlighted row is not a folder the
+// user could upload into.
+const DefaultUploadDir = "/sdcard/Download"
+
+// UploadFileCmd is shared by the folder menu and keyboard shortcut. It is
+// offered for any running Android device; the user confirms the folder.
 func (m MainPane) UploadFileCmd() tea.Cmd {
-	if !m.IsFilesPanel() || m.active == nil || m.fileSearch.active || m.filesFiltering {
+	if !m.IsFilesPanel() || m.active == nil || m.fileSearch.active || m.filesFiltering ||
+		!device.CanUploadTo(*m.active, DefaultUploadDir) {
 		return nil
 	}
-	n := m.SelectedTreeNode()
-	if n == nil || !n.IsDir || !device.CanUploadTo(*m.active, n.Path) {
-		return nil
+	dir := DefaultUploadDir
+	if n := m.SelectedTreeNode(); n != nil && n.IsDir && device.CanUploadTo(*m.active, n.Path) {
+		dir = n.Path
 	}
-	msg := ChooseUploadMsg{Device: *m.active, Dir: n.Path}
+	msg := ChooseUploadMsg{Device: *m.active, Dir: dir}
 	return func() tea.Msg { return msg }
 }

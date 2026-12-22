@@ -181,3 +181,12 @@ func nextWidth(w int) int {
 	}
 	return w + 7
 }
+
+// "?" opens help only if the terminal is asked to send the typed character:
+// in all-keys-as-escape-codes mode Shift+/ is otherwise reported as "/".
+func TestViewRequestsShiftedCharacters(t *testing.T) {
+	ke := newTestModel().View().KeyboardEnhancements
+	if !ke.ReportAssociatedText || !ke.ReportAlternateKeys {
+		t.Fatalf("keyboard enhancements = %+v, want associated text and alternate keys", ke)
+	}
+}
