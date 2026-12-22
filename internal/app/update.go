@@ -364,6 +364,9 @@ func (m model) update(msg tea.Msg) (tea.Model, tea.Cmd) {
 		)
 
 	case fileTreeMsg:
+		if !m.sameFilesDevice(msg.device) {
+			return m, nil
+		}
 		if msg.err != nil {
 			m.errs = append(m.errs, msg.err)
 
@@ -440,8 +443,23 @@ func (m model) update(msg tea.Msg) (tea.Model, tea.Cmd) {
 
 		return m, nil
 
+	case ui.ChooseUploadMsg:
+		if m.stopUpload != nil || !m.sameFilesDevice(msg.Device) {
+			return m, nil
+		}
+		cmd := m.chooseUploadCmd(msg)
+		return m, cmd
+
+	case uploadSourceMsg:
+		cmd := m.uploadChosen(msg)
+		return m, cmd
+
+	case uploadDoneMsg:
+		cmd := m.uploadFinished(msg)
+		return m, cmd
+
 	case ui.RequestFileSearchMsg:
-		sel := m.sidebar.SelectedDevice()
+		sel := m.mainPane.ActiveDevice()
 		if sel == nil {
 			return m, nil
 		}
@@ -461,7 +479,7 @@ func (m model) update(msg tea.Msg) (tea.Model, tea.Cmd) {
 		return m, nil
 
 	case ui.RequestFileTreeAtMsg:
-		sel := m.sidebar.SelectedDevice()
+		sel := m.mainPane.ActiveDevice()
 		if sel == nil {
 			return m, nil
 		}
@@ -471,7 +489,7 @@ func (m model) update(msg tea.Msg) (tea.Model, tea.Cmd) {
 		return m, m.loadTreeAtCmd(*sel, msg.Path)
 
 	case ui.RequestSubtreeMsg:
-		sel := m.sidebar.SelectedDevice()
+		sel := m.mainPane.ActiveDevice()
 		if sel == nil {
 			return m, nil
 		}
@@ -479,6 +497,9 @@ func (m model) update(msg tea.Msg) (tea.Model, tea.Cmd) {
 		return m, m.loadSubtreeCmd(*sel, msg.Path)
 
 	case subtreeMsg:
+		if !m.sameFilesDevice(msg.device) {
+			return m, nil
+		}
 		if msg.err != nil {
 			m.mainPane.SubtreeFailed(msg.path)
 			m.errs = append(m.errs, msg.err)
@@ -491,7 +512,7 @@ func (m model) update(msg tea.Msg) (tea.Model, tea.Cmd) {
 		return m, nil
 
 	case ui.RequestFileTreeMsg:
-		sel := m.sidebar.SelectedDevice()
+		sel := m.mainPane.ActiveDevice()
 		if sel == nil {
 			return m, nil
 		}

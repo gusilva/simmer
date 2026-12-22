@@ -251,6 +251,7 @@ func TestUpdate_ShutdownResultMsg_Error(t *testing.T) {
 
 func TestUpdate_FileTreeMsg_Success(t *testing.T) {
 	m := newTestModel()
+	m.mainPane.SetDevice(&device.Device{}, nil)
 	result, _ := m.Update(fileTreeMsg{root: device.FileNode{Name: "root"}})
 	m2 := result.(model)
 	if len(m2.errs) != 0 {
@@ -260,6 +261,7 @@ func TestUpdate_FileTreeMsg_Success(t *testing.T) {
 
 func TestUpdate_FileTreeMsg_Error(t *testing.T) {
 	m := newTestModel()
+	m.mainPane.SetDevice(&device.Device{}, nil)
 	result, _ := m.Update(fileTreeMsg{err: errorString("load failed")})
 	m2 := result.(model)
 	if len(m2.errs) == 0 {
@@ -878,7 +880,7 @@ func TestUpdate_StopAppLoggingMsg_WithActiveStream(t *testing.T) {
 	}
 }
 
-func TestUpdate_RequestSubtreeMsg_LoadsWhenDeviceSelected(t *testing.T) {
+func TestUpdate_RequestSubtreeMsg_LoadsForActiveDevice(t *testing.T) {
 	m := newTestModel()
 
 	// No device selected: nothing to list against.
@@ -887,13 +889,7 @@ func TestUpdate_RequestSubtreeMsg_LoadsWhenDeviceSelected(t *testing.T) {
 		t.Error("expected no command without a selected device")
 	}
 
-	// Select a device: the online pane's first row is its platform header,
-	// so the cursor has to move onto the device itself.
-	m.sidebar.SetDevices([]device.Device{{ID: "X", Name: "Pixel", Platform: device.PlatformAndroid, Status: device.StatusRunning}})
-	m.sidebar, _ = m.sidebar.Update(tea.KeyPressMsg{Code: tea.KeyDown})
-	if m.sidebar.SelectedDevice() == nil {
-		t.Fatal("test setup: no device selected")
-	}
+	m.mainPane.SetDevice(&device.Device{ID: "X", Name: "Pixel", Platform: device.PlatformAndroid, Status: device.StatusRunning}, nil)
 
 	_, cmd = m.Update(ui.RequestSubtreeMsg{Path: "/storage/emulated/0/Android"})
 	if cmd == nil {
@@ -903,6 +899,7 @@ func TestUpdate_RequestSubtreeMsg_LoadsWhenDeviceSelected(t *testing.T) {
 
 func TestUpdate_SubtreeMsg_SuccessIsSilent(t *testing.T) {
 	m := newTestModel()
+	m.mainPane.SetDevice(&device.Device{}, nil)
 	root := device.FileNode{Path: "/storage/emulated/0", Name: "0", IsDir: true,
 		Children: []device.FileNode{{Path: "/storage/emulated/0/Android", Name: "Android", IsDir: true}},
 	}
@@ -928,6 +925,7 @@ func TestUpdate_SubtreeMsg_SuccessIsSilent(t *testing.T) {
 
 func TestUpdate_SubtreeMsg_ErrorSetsStatus(t *testing.T) {
 	m := newTestModel()
+	m.mainPane.SetDevice(&device.Device{}, nil)
 	m.width, m.height = 100, 40
 
 	result, _ := m.Update(subtreeMsg{path: "/storage/emulated/0/Android", err: errorString("permission denied")})
@@ -952,8 +950,7 @@ func TestUpdate_RequestFileSearchMsg_NeedsADevice(t *testing.T) {
 		t.Error("no device selected: nothing to search")
 	}
 
-	m.sidebar.SetDevices([]device.Device{{ID: "X", Name: "Pixel", Platform: device.PlatformAndroid, Status: device.StatusRunning}})
-	m.sidebar, _ = m.sidebar.Update(tea.KeyPressMsg{Code: tea.KeyDown})
+	m.mainPane.SetDevice(&device.Device{ID: "X", Name: "Pixel", Platform: device.PlatformAndroid, Status: device.StatusRunning}, nil)
 
 	_, cmd = m.Update(ui.RequestFileSearchMsg{Target: device.Directory("/storage/emulated/0"), Query: "rooms"})
 	if cmd == nil {
@@ -996,9 +993,8 @@ func TestUpdate_FileSearchMsg_FailureStaysOnScreen(t *testing.T) {
 
 func TestUpdate_RequestFileTreeAtMsg_LeavesSearchAndReroots(t *testing.T) {
 	m := newTestModel()
+	m.mainPane.SetDevice(&device.Device{ID: "X", Name: "Pixel", Platform: device.PlatformAndroid, Status: device.StatusRunning}, nil)
 	m.mainPane.SetFileSearchResults("rooms", []device.FileMatch{{Name: "rooms", Path: "/storage/emulated/0/rooms", IsDir: true}})
-	m.sidebar.SetDevices([]device.Device{{ID: "X", Name: "Pixel", Platform: device.PlatformAndroid, Status: device.StatusRunning}})
-	m.sidebar, _ = m.sidebar.Update(tea.KeyPressMsg{Code: tea.KeyDown})
 
 	result, cmd := m.Update(ui.RequestFileTreeAtMsg{Path: "/storage/emulated/0/rooms"})
 	m2 := result.(model)

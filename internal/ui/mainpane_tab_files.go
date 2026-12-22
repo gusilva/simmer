@@ -283,6 +283,9 @@ func (m MainPane) renderPreviewPane(w, h int) []string {
 				Background(ColorBg).
 				Render(body))
 		}
+		if sel.IsDir && m.active != nil && device.CanUploadTo(*m.active, sel.Path) && !m.filesFiltering {
+			lines = append(lines, " "+lipgloss.NewStyle().Foreground(ColorAccent).Background(ColorBg).Render("u → Upload file…"))
+		}
 		// SQLite viewer hint
 		if !sel.IsDir && m.active != nil {
 			if device.IsDatabaseFile(sel.Name) {
@@ -407,4 +410,25 @@ func formatSize(b int64) string {
 	default:
 		return fmt.Sprintf("%d B", b)
 	}
+}
+
+// ChooseUploadMsg captures the highlighted destination before opening the
+// native chooser. Sidebar selection can differ from the loaded device.
+type ChooseUploadMsg struct {
+	Device device.Device
+	Dir    string
+}
+
+// UploadFileCmd is shared by the folder menu and keyboard shortcut. Hidden
+// tree rows (behind a search or text input) are never upload destinations.
+func (m MainPane) UploadFileCmd() tea.Cmd {
+	if !m.IsFilesPanel() || m.active == nil || m.fileSearch.active || m.filesFiltering {
+		return nil
+	}
+	n := m.SelectedTreeNode()
+	if n == nil || !n.IsDir || !device.CanUploadTo(*m.active, n.Path) {
+		return nil
+	}
+	msg := ChooseUploadMsg{Device: *m.active, Dir: n.Path}
+	return func() tea.Msg { return msg }
 }

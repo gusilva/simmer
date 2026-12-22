@@ -19,6 +19,8 @@ _Avoid_: using "session" for where the user is in the TUI — that is the View s
 
 **File target** — What a file listing or search covers: the device's own filesystem, one app's own storage, or a named directory. A target says *what*, never *how*: an app's storage on Android spans two areas reached two different ways, and which they are is known only to the layer that talks to the device. A target that names nothing is rejected rather than widened to the whole device.
 
+**File upload** — A copy of one file from the Mac into a folder in the selected Android device’s shared storage, using the file’s original name. It is not an app install or a write into an app’s private storage.
+
 **File filter / File search** — Two different ways of finding a file in the Files panel, kept distinct because the tree only knows the directories that have been expanded. A *filter* narrows the rows already on screen: instant, and blind to anything not yet listed. It keeps a match, the ancestors that place it, and everything beneath it — so a directory found by name can still be opened and read. A *search* asks the device itself, across every storage area the current tree covers, and answers with a flat list of paths. The filter names the search next to its input, so an empty filter result is never mistaken for a file that is not on the device.
 
 **App database** — A SQLite file an app reads or writes, wherever it keeps it: inside its own storage, or in shared storage that belongs to no app. A database's path cannot be derived from a bundle id, so it is discovered by listing — an app's storage, or a named directory — before it can be queried.

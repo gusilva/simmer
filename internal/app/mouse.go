@@ -179,6 +179,9 @@ func (m model) buildFileActionMenu(dev device.Device, node device.FileNode) *ui.
 			Label: "Expand/Collapse",
 			Cmd:   func() tea.Msg { return ui.ActivateTreeRowMsg{} },
 		})
+		if cmd := m.mainPane.UploadFileCmd(); cmd != nil {
+			items = append(items, ui.ActionMenuItem{Label: "Upload file…", Cmd: cmd})
+		}
 	case ui.IsDatabaseFile(node.Name):
 		items = append(items, ui.ActionMenuItem{
 			Label: "Open Database",

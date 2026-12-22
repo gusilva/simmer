@@ -14,7 +14,12 @@ package device
 
 import (
 	"context"
+	"errors"
+	"os"
+	"os/exec"
+	"path/filepath"
 	"reflect"
+	"strings"
 	"testing"
 	"time"
 )
@@ -325,5 +330,52 @@ func TestAdbServerStartAndProbe(t *testing.T) {
 	}
 	if got := NewCoordinator(NewAndroidManager(nil)).Discover(ctx).AdbServer; got != AdbServerRunning {
 		t.Errorf("discovery after start = %v, want running", got)
+	}
+}
+
+// TestAndroidSharedStorageUpload checks the device shell, including mv's
+// overwrite behaviour, in a uniquely allocated folder on each kind of device.
+func TestAndroidSharedStorageUpload(t *testing.T) {
+	for _, kind := range []DeviceKind{KindVirtual, KindPhysical} {
+		t.Run(kindName(kind), func(t *testing.T) {
+			dev := requireDevice(t, PlatformAndroid, kind)
+			ctx, cancel := context.WithTimeout(context.Background(), time.Minute)
+			defer cancel()
+			serial, err := resolveAndroidSerial(ctx, dev.ID)
+			if err != nil {
+				t.Fatal(err)
+			}
+			tmp, err := exec.CommandContext(ctx, "adb", "-s", serial, "shell", "mktemp -d /sdcard/.simmer-test.XXXXXXXX").Output()
+			if err != nil {
+				t.Fatal(err)
+			}
+			dir := strings.TrimSpace(string(tmp))
+			if !strings.HasPrefix(dir, "/sdcard/.simmer-test.") || filepath.Dir(dir) != "/sdcard" {
+				t.Fatalf("unexpected temp directory: %q", dir)
+			}
+			defer func() {
+				if out, err := exec.Command("adb", "-s", serial, "shell", "rm -rf "+sqSingleQuote(dir)).CombinedOutput(); err != nil {
+					t.Errorf("cleanup: %v (%s)", err, out)
+				}
+			}()
+			local := filepath.Join(t.TempDir(), "Owner's file.bin")
+			for i, contents := range []string{"first", "second\x00\r\n"} {
+				if err := os.WriteFile(local, []byte(contents), 0600); err != nil {
+					t.Fatal(err)
+				}
+				if i > 0 {
+					if err := UploadAndroidFile(ctx, nil, dev, local, dir, false); !errors.Is(err, ErrUploadExists) {
+						t.Fatalf("want conflict, got %v", err)
+					}
+				}
+				if err := UploadAndroidFile(ctx, nil, dev, local, dir, i > 0); err != nil {
+					t.Fatal(err)
+				}
+				b, err := exec.CommandContext(ctx, "adb", "-s", serial, "exec-out", "cat "+sqSingleQuote(dir+"/"+filepath.Base(local))).Output()
+				if err != nil || string(b) != contents {
+					t.Fatalf("uploaded bytes = %q, %v", b, err)
+				}
+			}
+		})
 	}
 }

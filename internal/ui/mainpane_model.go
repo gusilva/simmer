@@ -389,5 +389,8 @@ func (m MainPane) HelpKeyMap() (string, help.KeyMap) {
 	if m.panel == panelApps {
 		return "Apps", MainPaneAppsKeys
 	}
+	if m.UploadFileCmd() != nil {
+		return "Files", filesPaneHelp{upload: true}
+	}
 	return "Files", MainPaneFilesKeys
 }

@@ -146,3 +146,11 @@ func (s *Session) ReloadConfig() error {
 
 	return err
 }
+
+// UploadFile allows time for a large file over USB rather than using a tree
+// listing's short deadline.
+func (s *Session) UploadFile(ctx context.Context, dev device.Device, local, dir string, replace bool) error {
+	ctx, cancel := context.WithTimeout(ctx, 10*time.Minute)
+	defer cancel()
+	return device.UploadAndroidFile(ctx, s.logger, dev, local, dir, replace)
+}

@@ -37,6 +37,11 @@ func (f *AndroidRootFileSystem) Tree(ctx context.Context, dev Device) (FileNode,
 	}
 
 	if err := ensureAdbRoot(ctx, serial); err != nil {
+		// Play Store images refuse adb root. Their public folders are still
+		// usable, just as on a physical phone.
+		if ctx.Err() == nil {
+			return NewAndroidDirFileSystem("/storage/emulated/0", f.logger).Tree(ctx, dev)
+		}
 		return FileNode{}, err
 	}
 
@@ -702,7 +707,13 @@ func (f *AndroidPathFileSystem) Tree(ctx context.Context, dev Device) (FileNode,
 
 	args := androidListArgs(f.Path, f.EntriesOnly)
 
-	out, err := d.RunShellCommand(args[0], args[1:]...)
+	// gadb joins arguments into shell source; a folder selected for upload
+	// can contain spaces or quotes just like a host filename.
+	quoted := make([]string, len(args)-1)
+	for i, arg := range args[1:] {
+		quoted[i] = sqSingleQuote(arg)
+	}
+	out, err := d.RunShellCommand(args[0], quoted...)
 	f.logger.LogExec("adb shell", args, out, err)
 	if err != nil {
 		return FileNode{}, fmt.Errorf("ls %s: %w", f.Path, err)

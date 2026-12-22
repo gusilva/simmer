@@ -24,6 +24,7 @@
 - **Headless Mode:** The same device data without the TUI — `simmer devices`, `simmer apps`,
   `simmer db ls`, `simmer db query`, each with `--json` for scripting.
 - **File Browser:** Walk a device's filesystem or an app's own storage — on Android that spans both the private data dir and external app storage. Directories load as you expand them, so shared storage (`/storage/emulated/0/...`) is reachable to any depth, and pressing enter on a `.db` file opens it in the viewer.
+- **Upload a file to Android:** In Files, highlight a shared-storage folder such as `Download` and press `u` (or double-click the selected folder and choose **Upload file…**). Pick one file on your Mac. Simmer keeps its name and asks before replacing an existing file. This works on running phones and emulators, not inside app-private storage.
 - **Find Files:** `/` narrows the rows already on screen; `ctrl+f` takes the same query to the device and searches every root the tree covers, so a file in a directory you never opened is still found. Enter on a result opens a database or moves the tree to it.
 - **Database Viewer:** Full-screen SQLite inspector — browse tables/views/indexes/triggers, write and run SQL queries, and view results in a scrollable table. Supports custom table-list queries and persists settings to `~/.config/simmer/config.toml` (`$XDG_CONFIG_HOME/simmer/config.toml` when that is set).
 - **Modern UI:** Built with the latest Charm v2 terminal stack.
@@ -132,6 +133,7 @@ size instead of a broken layout, and comes back as soon as the window is resized
 | `↑/↓` `k/j` | move           | move             | move                             |
 | `enter`     | collapse group | launch app       | expand directory / open database |
 | `/`         | filter devices | filter apps      | filter loaded rows               |
+| `u`         | —              | —                | upload to selected Android folder |
 | `ctrl+f`    | —              | —                | search the whole device          |
 | `space`     | load device    | browse app files | —                                |
 | `2` / `3`   | —              | focus Apps       | focus Files                      |

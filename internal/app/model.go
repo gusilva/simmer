@@ -1,6 +1,7 @@
 package app
 
 import (
+	"context"
 	"errors"
 	"fmt"
 	"os"
@@ -76,6 +77,7 @@ type model struct {
 	buildStream     *device.BuildStream
 	buildDeviceID   string
 	installing      bool
+	stopUpload      context.CancelFunc // non-nil through chooser, transfer and replacement prompt
 	booting         bool
 	installSpinner  spinner.Model
 	dbViewerModal   *dbviewer.Modal
@@ -238,6 +240,7 @@ func Run(version string, logger *logging.Logger, launchDir string, opts Options)
 	if fm, ok := final.(model); ok {
 		fm.closeLogFile()
 		fm.stopEnrichment()
+		fm.endUpload()
 	}
 
 	if err != nil {

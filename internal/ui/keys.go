@@ -166,19 +166,23 @@ func (appsPaneHelp) FullHelp() [][]key.Binding {
 	}
 }
 
-type filesPaneHelp struct{}
+type filesPaneHelp struct{ upload bool }
 
 func (filesPaneHelp) ShortHelp() []key.Binding {
 	k := MainPaneKeys
 	return []key.Binding{k.Up, k.Expand, k.FilterFiles, k.SearchFiles, k.Help}
 }
 
-func (filesPaneHelp) FullHelp() [][]key.Binding {
+func (h filesPaneHelp) FullHelp() [][]key.Binding {
 	k := MainPaneKeys
+	fileActions := []key.Binding{k.Expand, k.FilterFiles, k.SearchFiles}
+	if h.upload {
+		fileActions = append(fileActions, key.NewBinding(key.WithKeys("u"), key.WithHelp("u", "upload file…")))
+	}
 	return [][]key.Binding{
 		{k.Up, k.Down, k.Home, k.End},
 		{k.Panel, k.Back, k.Info},
-		{k.Expand, k.FilterFiles, k.SearchFiles},
+		fileActions,
 		{k.Help},
 	}
 }

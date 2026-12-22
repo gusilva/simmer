@@ -137,6 +137,8 @@ func (m MainPane) Update(msg tea.Msg) (MainPane, tea.Cmd) {
 			if len(rows) > 0 {
 				m.treeIdx = len(rows) - 1
 			}
+		case "u":
+			return m, m.UploadFileCmd()
 		case "enter":
 			return m, m.ActivateTreeRow()
 		case "/":
