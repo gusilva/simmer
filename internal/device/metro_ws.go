@@ -22,9 +22,9 @@ const defaultMetroPort = "8081"
 // in `react-native start`'s terminal uses (see
 // @react-native-community/cli-server-api's createMessageSocketEndpoint,
 // which forwards any message with no id/target to every connected app as a
-// broadcast). Unlike a shake gesture, which posts an in-process
-// notification unreachable from outside the app, this reaches the app over
-// its existing debug connection to Metro regardless of device kind — it is
+// broadcast). Unlike a shake, which only a simulator can be given from
+// outside (see iosManager.TriggerDevMenu), this reaches the app over its
+// existing debug connection to Metro regardless of device kind — it is
 // the only trigger that works on a physical iOS device, where there is no
 // UI-automation or notification-based alternative.
 //

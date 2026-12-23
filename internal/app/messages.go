@@ -180,7 +180,8 @@ type bundlerConfigResultMsg struct {
 // devMenuTriggerResultMsg reports the outcome of triggering the RN dev menu
 // (see model.triggerDevMenuCmd).
 type devMenuTriggerResultMsg struct {
-	err error
+	device device.Device
+	err    error
 }
 
 // rnLogRelaunchedMsg reports the outcome of the terminate+relaunch step that

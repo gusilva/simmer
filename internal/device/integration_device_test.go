@@ -20,6 +20,7 @@ import (
 	"path/filepath"
 	"reflect"
 	"strings"
+	"syscall"
 	"testing"
 	"time"
 )
@@ -309,6 +310,51 @@ func TestAndroidDevMenuKeepsAppForeground(t *testing.T) {
 	if after := foregroundPackage(d); after != before {
 		t.Fatalf("foreground changed %s -> %s (trigger error: %v)", before, after, trigErr)
 	}
+}
+
+// The trigger succeeds even when nothing receives the shake, so listen inside
+// the simulator for it to arrive. The notification name is spelled out here so
+// that a wrong one in the code fails.
+func TestIOSSimulatorDevMenuShakeArrives(t *testing.T) {
+	dev := requireDevice(t, PlatformIOS, KindVirtual)
+
+	ctx, cancel := context.WithTimeout(context.Background(), 20*time.Second)
+	listener := exec.CommandContext(ctx, "xcrun", "simctl", "spawn", dev.ID,
+		"notifyutil", "-1", "com.apple.UIKit.SimulatorShake")
+	// simctl passes SIGTERM on. Killed outright, it would leave notifyutil
+	// listening in the simulator.
+	listener.Cancel = func() error { return listener.Process.Signal(syscall.SIGTERM) }
+	if err := listener.Start(); err != nil {
+		cancel()
+		t.Fatalf("start listener: %v", err)
+	}
+	var listenErr error
+	heard := make(chan struct{})
+	go func() {
+		listenErr = listener.Wait()
+		close(heard)
+	}()
+	t.Cleanup(func() {
+		cancel()
+		<-heard
+	})
+
+	// notifyutil does not say when it starts listening, so the first shake can
+	// come too early.
+	for range 5 {
+		if err := deviceCoordinator().TriggerDevMenu(ctx, dev, ""); err != nil {
+			t.Fatalf("trigger dev menu: %v", err)
+		}
+		select {
+		case <-heard:
+			if listenErr != nil {
+				t.Fatalf("listener stopped without hearing a shake: %v", listenErr)
+			}
+			return
+		case <-time.After(time.Second):
+		}
+	}
+	t.Fatalf("no shake reached %s", dev.Name)
 }
 
 // TestAdbServerStartAndProbe checks the round trip the TUI's "A" key and
