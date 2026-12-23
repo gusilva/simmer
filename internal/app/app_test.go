@@ -87,6 +87,12 @@ func (e errorString) Error() string { return string(e) }
 
 // ---------- Update message routing ----------
 
+// newTestModel is a bare model; drive it with step, or use sizedModel or
+// screenModel for one with a device loaded. Two defaults surprise tests:
+//   - after discovery the sidebar cursor is on a group header, so
+//     SelectedDevice() is nil until it is moved;
+//   - a width without a height counts as a too-small terminal, which swallows
+//     input, so send both in tea.WindowSizeMsg.
 func newTestModel() model {
 	return model{
 		sidebar:      ui.NewSidebar(),
