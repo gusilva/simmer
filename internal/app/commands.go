@@ -382,7 +382,7 @@ func (m model) triggerDevMenuCmd(dev device.Device, metroPort string) tea.Cmd {
 		ctx, cancel := context.WithTimeout(context.Background(), 15*time.Second)
 		defer cancel()
 		err := coord.TriggerDevMenu(ctx, dev, metroPort)
-		return devMenuTriggerResultMsg{err: err}
+		return devMenuTriggerResultMsg{device: dev, err: err}
 	}
 }
 

@@ -220,9 +220,9 @@ func (m *physicalIOSManager) LaunchApp(ctx context.Context, deviceID, bundleID s
 
 // TriggerDevMenu opens the React Native dev menu via a Metro dev-server
 // WebSocket broadcast (see triggerDevMenuViaMetro) — the only mechanism that
-// reaches a physical device, since the shake gesture RN listens for is an
-// in-process notification and devicectl has no UI-automation equivalent for
-// real hardware.
+// reaches a physical device: the shake a simulator can be sent has no
+// counterpart here, and devicectl has no UI-automation equivalent for real
+// hardware.
 func (m *physicalIOSManager) TriggerDevMenu(ctx context.Context, _, metroPort string) error {
 	port := metroPort
 	if port == "" {

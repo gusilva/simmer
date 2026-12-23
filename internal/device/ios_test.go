@@ -4,6 +4,7 @@ import (
 	"os"
 	"os/exec"
 	"path/filepath"
+	"strings"
 	"testing"
 )
 
@@ -129,5 +130,53 @@ func TestResolveIOSProjectPath_NoMatch(t *testing.T) {
 
 	if _, err := ResolveIOSProjectPath("NoSuchApp"); err == nil {
 		t.Error("expected error when no DerivedData folder matches")
+	}
+}
+
+// The notification name is spelled out rather than taken from the code: it is
+// Apple's, so a typo there has to fail here. A fake xcrun is the only command
+// on PATH, so the test cannot shake a real simulator or type into the Mac.
+func TestIOSTriggerDevMenu(t *testing.T) {
+	const udid = "11111111-2222-3333-4444-555555555555"
+
+	tests := []struct {
+		name    string
+		script  string
+		wantErr string
+	}{
+		{name: "shakes the simulator it was given"},
+		{
+			name:    "simulator is not booted",
+			script:  "echo 'device is not booted' >&2; exit 149",
+			wantErr: "device is not booted",
+		},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			dir := t.TempDir()
+			t.Setenv("PATH", dir)
+			argsFile := filepath.Join(dir, "args")
+			script := "#!/bin/sh\necho \"$*\" > '" + argsFile + "'\n" + tt.script + "\n"
+			if err := os.WriteFile(filepath.Join(dir, "xcrun"), []byte(script), 0o700); err != nil {
+				t.Fatal(err)
+			}
+
+			err := (&iosManager{}).TriggerDevMenu(t.Context(), udid, "")
+			switch {
+			case tt.wantErr == "" && err != nil:
+				t.Fatalf("unexpected error: %v", err)
+			case tt.wantErr != "" && (err == nil || !strings.Contains(err.Error(), tt.wantErr)):
+				t.Fatalf("error = %v, want it to say %q", err, tt.wantErr)
+			}
+
+			got, err := os.ReadFile(argsFile)
+			if err != nil {
+				t.Fatalf("xcrun never ran: %v", err)
+			}
+			want := "simctl spawn " + udid + " notifyutil -p com.apple.UIKit.SimulatorShake\n"
+			if string(got) != want {
+				t.Errorf("xcrun args = %q, want %q", got, want)
+			}
+		})
 	}
 }

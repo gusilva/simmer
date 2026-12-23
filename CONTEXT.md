@@ -31,7 +31,7 @@ _Avoid_: query (as a noun for the text)
 **Script** — A saved `.sql` file in the script directory, opened into the DB viewer's editor and holding any number of statements. "Query" is kept for the act of running SQL against an App database, never for the text or the file.
 _Avoid_: query file, query text
 
-**Dev menu trigger** — Opening the React Native dev menu on a device. Device-wide, not app-scoped: it acts on whatever app is in the foreground. It reaches an app through the Metro server that app is connected to, not through a key press, because some device makers remap the Menu key to recent apps. A trigger that cannot reach a Metro the app is connected to is reported as a failure, never as success.
+**Dev menu trigger** — Opening the React Native dev menu on a device. Device-wide, not app-scoped: it acts on whatever app is in the foreground. A physical device is reached through the Metro server its app is connected to, not through a key press, because some device makers remap the Menu key to recent apps; when that Metro cannot be reached, the trigger is reported as a failure, never as success. An iOS simulator is shaken instead, and an Android emulator is sent the Menu key. A shake says nothing about whether a menu opened — a release build has none to open — so it is reported as sent, never as an open menu.
 
 **App Metro port** — The Metro port a debuggable Android app has saved as its bundler location. It decides which Metro a dev menu trigger must be sent to; it can differ from the port Metro or the device tunnel actually uses.
 

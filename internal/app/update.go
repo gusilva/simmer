@@ -687,6 +687,10 @@ func (m model) update(msg tea.Msg) (tea.Model, tea.Cmd) {
 			m.errs = append(m.errs, msg.err)
 			return m, m.setStatus("dev menu trigger failed: "+errPreview(msg.err), ui.StatusErr)
 		}
+		if msg.device.Platform == device.PlatformIOS && msg.device.Kind == device.KindVirtual {
+			// The simulator takes the shake whether or not the app has a dev menu.
+			return m, m.setStatus("Shake sent (the menu only opens in debug builds)", ui.StatusInfo)
+		}
 		return m, m.setStatus("Dev menu triggered", ui.StatusOk)
 
 	case rnLogRelaunchedMsg:

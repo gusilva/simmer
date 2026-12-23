@@ -55,6 +55,11 @@
   fit now move to further rows.
 - **Doctor and the install picker stay inside the terminal.** A long path in a
   Doctor check, or long file names in the install picker, broke the layout.
+- **The React Native dev menu opens on iOS simulators with Xcode 27.** Simmer
+  pressed `Cmd+D` in Simulator.app, which Xcode 27 replaced with Device Hub. It
+  now shakes the selected simulator instead, on every Xcode version, so the
+  window no longer has to be in front. The menu only exists in debug builds, so
+  the status now says the shake was sent rather than that the menu opened.
 - Typing `q` in the query editor closed the viewer, and so did Esc.
 - Tables and the completion schema no longer go missing when they arrive
   while the save-as prompt is open.

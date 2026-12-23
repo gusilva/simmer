@@ -665,20 +665,29 @@ func (m *iosManager) SetBundlerLocation(ctx context.Context, deviceID, bundleID,
 	return m.LaunchApp(ctx, deviceID, bundleID)
 }
 
-// TriggerDevMenu opens the React Native dev menu on the (single, assumed
-// frontmost) Simulator window by activating Simulator.app and sending the
-// same Cmd+D shortcut a developer would type. RCTShowDevMenuNotification is
-// posted in-process on a shake gesture — there is no CLI/Darwin-notification
-// route to it, so UI automation is the only scriptable trigger.
+// simulatorShakeNotification is the Darwin notification that Simulator.app's
+// Device > Shake posts. UIKit listens for it inside the simulator and raises the
+// same shake event a physical device does. Apple does not document the name.
+const simulatorShakeNotification = "com.apple.UIKit.SimulatorShake"
+
+// TriggerDevMenu opens the React Native dev menu by shaking the simulator, which
+// React Native listens for in debug builds. It works from inside the simulator,
+// so it needs no window in front and no Simulator.app, which Xcode 27 replaced
+// with Device Hub; sending Cmd+D to the window needed both.
+//
+// A nil error means the shake was sent, not that a menu opened: notifyutil
+// succeeds even when nothing is listening.
 func (m *iosManager) TriggerDevMenu(ctx context.Context, deviceID, _ string) error {
-	const script = `tell application "Simulator" to activate
-delay 0.3
-tell application "System Events" to keystroke "d" using command down`
-	cmd := exec.CommandContext(ctx, "osascript", "-e", script)
+	args := []string{"simctl", "spawn", deviceID, "notifyutil", "-p", simulatorShakeNotification}
+	cmd := exec.CommandContext(ctx, "xcrun", args...)
 	out, err := cmd.CombinedOutput()
-	m.logger.LogExec("osascript", []string{"-e", script}, string(out), err)
+	m.logger.LogExec("xcrun", args, string(out), err)
 	if err != nil {
-		return fmt.Errorf("trigger dev menu: %w", err)
+		msg := strings.TrimSpace(string(out))
+		if msg == "" {
+			return fmt.Errorf("shake simulator %s: %w", deviceID, err)
+		}
+		return fmt.Errorf("shake simulator %s: %w: %s", deviceID, err, msg)
 	}
 	return nil
 }
