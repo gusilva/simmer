@@ -98,9 +98,13 @@ func (m model) View() tea.View {
 
 	// Primary overlays (db viewer, create/delete dialogs). Rendered before help
 	// so the help panel always sits on top.
-	if m.actionMenu != nil || m.platformPicker != nil || m.createIOSModal != nil || m.createAndModal != nil || m.deleteAlert != nil || m.deleteAppAlert != nil || m.closeAppAlert != nil || m.installAppModal != nil || m.dbViewerModal != nil || m.rnOptionsModal != nil || m.textPromptModal != nil {
+	if m.actionMenu != nil || m.platformPicker != nil || m.createIOSModal != nil || m.createAndModal != nil || m.deleteAlert != nil || m.deleteAppAlert != nil || m.closeAppAlert != nil || m.installAppModal != nil || m.dbViewerModal != nil || m.rnOptionsModal != nil || m.textPromptModal != nil || m.uploadPicker != nil || m.replaceAlert != nil {
 		var overlayStr string
 		switch {
+		case m.replaceAlert != nil:
+			overlayStr = m.replaceAlert.View()
+		case m.uploadPicker != nil:
+			overlayStr = m.uploadPicker.View()
 		case m.dbViewerModal != nil:
 			overlayStr = m.dbViewerModal.View()
 		case m.textPromptModal != nil:
@@ -131,7 +135,7 @@ func (m model) View() tea.View {
 		m.layout.overlay = rect{x: x, y: y, w: mW, h: mH}
 		bg := lipgloss.NewLayer(baseStr)
 		fg := lipgloss.NewLayer(overlayStr).X(x).Y(y).Z(1)
-		if m.dbViewerModal != nil {
+		if m.dbViewerModal != nil && m.replaceAlert == nil {
 			scrim := lipgloss.NewLayer(m.dbViewerModal.ScrimView()).Z(0)
 			baseStr = lipgloss.NewCompositor(bg, scrim, fg).Render()
 		} else {

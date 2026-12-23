@@ -324,6 +324,32 @@ var InstallPickerKeys = InstallPickerKeyMap{
 	Cancel: key.NewBinding(key.WithKeys("esc"), key.WithHelp("esc", "cancel")),
 }
 
+// UploadPickerKeys is the upload file picker key map singleton.
+var UploadPickerKeys = UploadPickerKeyMap{
+	Open:   key.NewBinding(key.WithKeys("enter"), key.WithHelp("enter", "upload file / open folder")),
+	Upload: key.NewBinding(key.WithKeys("space"), key.WithHelp("space", "upload file")),
+	Up:     InstallPickerKeys.Up,
+	Down:   InstallPickerKeys.Down,
+	Back:   InstallPickerKeys.Back,
+	Hidden: key.NewBinding(key.WithKeys("."), key.WithHelp(".", "show/hide hidden files")),
+	Cancel: InstallPickerKeys.Cancel,
+}
+
+// UploadPickerKeyMap contains the bindings of the upload file picker.
+type UploadPickerKeyMap struct {
+	Open, Upload, Up, Down, Back, Hidden, Cancel key.Binding
+}
+
+// ShortHelp implements help.KeyMap.
+func (k UploadPickerKeyMap) ShortHelp() []key.Binding {
+	return []key.Binding{k.Open, k.Back, k.Cancel}
+}
+
+// FullHelp implements help.KeyMap.
+func (k UploadPickerKeyMap) FullHelp() [][]key.Binding {
+	return [][]key.Binding{{k.Open, k.Upload, k.Back}, {k.Up, k.Down, k.Hidden, k.Cancel}}
+}
+
 // ── DB viewer key map ────────────────────────────────────────────────────────
 
 // DBViewerKeyMap contains all bindings for the SQLite DB viewer modal.

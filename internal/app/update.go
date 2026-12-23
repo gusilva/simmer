@@ -124,7 +124,7 @@ func (m model) update(msg tea.Msg) (tea.Model, tea.Cmd) {
 				m.dbViewerModal = nil
 				return m, nil
 			}
-			if m.actionMenu == nil && m.platformPicker == nil && m.createIOSModal == nil && m.createAndModal == nil && m.deleteAlert == nil && m.deleteAppAlert == nil && m.installAppModal == nil && m.rnOptionsModal == nil && m.textPromptModal == nil {
+			if m.actionMenu == nil && m.platformPicker == nil && m.createIOSModal == nil && m.createAndModal == nil && m.deleteAlert == nil && m.deleteAppAlert == nil && m.installAppModal == nil && m.rnOptionsModal == nil && m.textPromptModal == nil && m.uploadPicker == nil && m.replaceAlert == nil {
 				modal := dbviewer.New(func() tea.Msg { return ui.CancelOverlayMsg{} }, m.sess)
 				modal.SetSize(m.width, m.height)
 				m.dbViewerModal = &modal
@@ -133,6 +133,16 @@ func (m model) update(msg tea.Msg) (tea.Model, tea.Cmd) {
 		}
 
 		// Overlay intercepts all other keys when active.
+		if m.replaceAlert != nil {
+			updated, cmd := m.replaceAlert.Update(msg)
+			m.replaceAlert = &updated
+			return m, cmd
+		}
+		if m.uploadPicker != nil {
+			updated, cmd := m.uploadPicker.Update(msg)
+			m.uploadPicker = &updated
+			return m, cmd
+		}
 		if m.actionMenu != nil {
 			updated, cmd := m.actionMenu.Update(msg)
 			m.actionMenu = &updated
@@ -459,8 +469,12 @@ func (m model) update(msg tea.Msg) (tea.Model, tea.Cmd) {
 		m.textPromptModal = &modal
 		return m, cmd
 
-	case uploadSourceMsg:
-		cmd := m.uploadChosen(msg)
+	case ui.UploadSourceMsg:
+		cmd := m.startUpload(msg)
+		return m, cmd
+
+	case ui.ConfirmReplaceFileMsg:
+		cmd := m.replaceConfirmed()
 		return m, cmd
 
 	case uploadDoneMsg:
@@ -627,7 +641,7 @@ func (m model) update(msg tea.Msg) (tea.Model, tea.Cmd) {
 			if m.stopUpload != nil || !m.sameFilesDevice(msg.Device) {
 				return m, nil
 			}
-			cmd := m.chooseUploadCmd(ui.ChooseUploadMsg{Device: msg.Device, Dir: cleanUploadDir(msg.Value)})
+			cmd := m.openUploadPicker(msg.Device, cleanUploadDir(msg.Value))
 			return m, cmd
 		case ui.TextPromptReversePort:
 			return m, tea.Batch(m.reversePortCmd(msg.Device, msg.Value), m.setStatus("Reversing tcp:"+msg.Value+"…", ui.StatusInfo))
@@ -912,6 +926,13 @@ func (m model) update(msg tea.Msg) (tea.Model, tea.Cmd) {
 			return m, nil
 		}
 
+		if m.replaceAlert != nil {
+			if !m.layout.overlay.contains(msg.X, msg.Y) {
+				return m, func() tea.Msg { return ui.CancelOverlayMsg{} }
+			}
+			return m, nil
+		}
+
 		// dbviewer already handles its own mouse clicks.
 		if m.dbViewerModal != nil {
 			updated, cmd := m.dbViewerModal.Update(msg)
@@ -922,7 +943,7 @@ func (m model) update(msg tea.Msg) (tea.Model, tea.Cmd) {
 		// Complex modals swallow all clicks — same overlays that intercept
 		// every key in the tea.KeyPressMsg case above.
 		if m.actionMenu != nil || m.platformPicker != nil || m.createIOSModal != nil || m.createAndModal != nil ||
-			m.installAppModal != nil || m.rnOptionsModal != nil || m.textPromptModal != nil ||
+			m.installAppModal != nil || m.rnOptionsModal != nil || m.textPromptModal != nil || m.uploadPicker != nil ||
 			m.infoOverlay != nil || m.doctorOverlay != nil || m.helpOverlay != nil {
 			return m, nil
 		}
@@ -978,6 +999,10 @@ func (m model) update(msg tea.Msg) (tea.Model, tea.Cmd) {
 		return m, nil
 
 	case ui.CancelOverlayMsg:
+		var cancelled tea.Cmd
+		if m.uploadPicker != nil || m.replaceAlert != nil {
+			cancelled = m.cancelUpload()
+		}
 		m.actionMenu = nil
 		m.platformPicker = nil
 		m.createIOSModal = nil
@@ -994,7 +1019,7 @@ func (m model) update(msg tea.Msg) (tea.Model, tea.Cmd) {
 			m.infoOverlay = nil
 			m.mainPane.SetInfoOpen(false)
 		}
-		return m, nil
+		return m, cancelled
 
 	case ui.RunDoctorMsg:
 		return m, m.doctorCmd()
@@ -1153,6 +1178,11 @@ func (m model) update(msg tea.Msg) (tea.Model, tea.Cmd) {
 	default:
 		// Forward unrecognised messages (e.g. private filepicker readDirMsg) to
 		// whichever overlay is active so embedded components can process them.
+		if m.uploadPicker != nil {
+			updated, cmd := m.uploadPicker.Update(msg)
+			m.uploadPicker = &updated
+			return m, cmd
+		}
 		if m.installAppModal != nil {
 			updated, cmd := m.installAppModal.Update(msg)
 			m.installAppModal = &updated

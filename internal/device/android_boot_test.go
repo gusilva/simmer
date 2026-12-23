@@ -18,6 +18,8 @@ import (
 	"syscall"
 	"testing"
 	"time"
+
+	"golang.org/x/sys/unix"
 )
 
 const androidBootTestTimeout = 10 * time.Second
@@ -197,7 +199,7 @@ func TestAndroidBootHelperProcess(t *testing.T) {
 		if err := conn.SetDeadline(time.Now().Add(androidBootTestTimeout)); err != nil {
 			t.Fatal(err)
 		}
-		sid, err := syscall.Getsid(0)
+		sid, err := unix.Getsid(0)
 		if err != nil {
 			t.Fatal(err)
 		}

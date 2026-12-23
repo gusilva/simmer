@@ -77,7 +77,11 @@ type model struct {
 	buildStream     *device.BuildStream
 	buildDeviceID   string
 	installing      bool
-	stopUpload      context.CancelFunc // non-nil through chooser, transfer and replacement prompt
+	stopUpload      context.CancelFunc // non-nil through transfer and replacement prompt
+	uploadPicker    *ui.UploadPickerModal
+	replaceAlert    *ui.ReplaceFileAlert
+	pendingReplace  uploadSourceMsg // the upload replaceAlert is asking about
+	uploadFrom      string          // Mac folder last uploaded from, this run only
 	booting         bool
 	installSpinner  spinner.Model
 	dbViewerModal   *dbviewer.Modal
@@ -174,6 +178,9 @@ func (m *model) setStatus(text string, kind ui.StatusKind) tea.Cmd {
 // contextHelpOverlay returns a HelpOverlay keyed to the currently active context:
 // DB viewer, main pane, or sidebar.
 func (m *model) contextHelpOverlay() ui.HelpOverlay {
+	if m.uploadPicker != nil {
+		return ui.NewHelpOverlay("Upload File", ui.UploadPickerKeys)
+	}
 	if m.installAppModal != nil {
 		return ui.NewHelpOverlay("Install App", ui.InstallPickerKeys)
 	}

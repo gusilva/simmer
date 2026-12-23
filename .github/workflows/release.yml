@@ -4,6 +4,8 @@ on:
   push:
     tags:
       - "v*"
+  # Manual runs build and test without publishing a release.
+  workflow_dispatch:
 
 permissions:
   contents: write
@@ -11,7 +13,11 @@ permissions:
 jobs:
   build:
     name: Build and release
-    runs-on: macos-latest
+    # Cross-compiled on Linux: hosted macOS runners are often unavailable, and
+    # the binary needs no cgo.
+    runs-on: ubuntu-latest
+    env:
+      CGO_ENABLED: "0"
 
     steps:
       - uses: actions/checkout@v4
@@ -27,12 +33,14 @@ jobs:
         run: GOOS=darwin GOARCH=arm64 go build -tags release -ldflags="-s -w -X main.version=${{ github.ref_name }}" -o dist/simmer-darwin-arm64 ./cmd/simmer
 
       - name: Create universal binary
-        run: lipo -create -output dist/simmer dist/simmer-darwin-amd64 dist/simmer-darwin-arm64
+        # makefat stands in for lipo, which only exists on macOS.
+        run: go run github.com/randall77/makefat@v0.0.0-20261123224909-984af5037a54 dist/simmer dist/simmer-darwin-amd64 dist/simmer-darwin-arm64
 
       - name: Run tests
         run: go test ./...
 
       - name: Create GitHub release
+        if: github.ref_type == 'tag'
         uses: softprops/action-gh-release@v2
         with:
           files: |
