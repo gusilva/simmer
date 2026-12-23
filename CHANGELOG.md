@@ -51,6 +51,8 @@
 - **Help fits narrow terminals.** The `?` panel ran off the screen below about
   135 columns in the DB viewer and sidebar, and 98 in the Apps panel. Key columns that do not
   fit now move to further rows.
+- **Doctor and the install picker stay inside the terminal.** A long path in a
+  Doctor check, or long file names in the install picker, broke the layout.
 - Typing `q` in the query editor closed the viewer, and so did Esc.
 - Tables and the completion schema no longer go missing when they arrive
   while the save-as prompt is open.
