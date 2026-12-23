@@ -23,7 +23,7 @@ func TestAndroidListArgs(t *testing.T) {
 			name:        "one level only, for an interactive expansion",
 			path:        "/data/data/com.acme.app",
 			entriesOnly: true,
-			want:        []string{"run-as", "com.acme.app", "ls", "-la", "/data/data/com.acme.app"},
+			want:        []string{"run-as", "com.acme.app", "ls", "-la", "/data/data/com.acme.app/"},
 		},
 		{
 			name: "device-encrypted storage carries a user id",

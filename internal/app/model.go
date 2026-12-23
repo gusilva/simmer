@@ -78,6 +78,7 @@ type model struct {
 	buildDeviceID   string
 	installing      bool
 	stopUpload      context.CancelFunc // non-nil through transfer and replacement prompt
+	uploadFolder    *ui.UploadFolderModal
 	uploadPicker    *ui.UploadPickerModal
 	replaceAlert    *ui.ReplaceFileAlert
 	pendingReplace  uploadSourceMsg // the upload replaceAlert is asking about
@@ -178,6 +179,9 @@ func (m *model) setStatus(text string, kind ui.StatusKind) tea.Cmd {
 // contextHelpOverlay returns a HelpOverlay keyed to the currently active context:
 // DB viewer, main pane, or sidebar.
 func (m *model) contextHelpOverlay() ui.HelpOverlay {
+	if m.uploadFolder != nil {
+		return ui.NewHelpOverlay("Upload To", ui.UploadFolderKeys)
+	}
 	if m.uploadPicker != nil {
 		return ui.NewHelpOverlay("Upload File", ui.UploadPickerKeys)
 	}

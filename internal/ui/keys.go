@@ -324,6 +324,17 @@ var InstallPickerKeys = InstallPickerKeyMap{
 	Cancel: key.NewBinding(key.WithKeys("esc"), key.WithHelp("esc", "cancel")),
 }
 
+// UploadFolderKeys is the upload folder picker key map singleton.
+var UploadFolderKeys = UploadPickerKeyMap{
+	Open:   key.NewBinding(key.WithKeys("enter"), key.WithHelp("enter", "open folder / upload here")),
+	Upload: key.NewBinding(key.WithKeys("space"), key.WithHelp("space", "choose folder")),
+	Up:     InstallPickerKeys.Up,
+	Down:   InstallPickerKeys.Down,
+	Back:   InstallPickerKeys.Back,
+	Hidden: key.NewBinding(key.WithKeys("."), key.WithHelp(".", "show/hide hidden folders")),
+	Cancel: InstallPickerKeys.Cancel,
+}
+
 // UploadPickerKeys is the upload file picker key map singleton.
 var UploadPickerKeys = UploadPickerKeyMap{
 	Open:   key.NewBinding(key.WithKeys("enter"), key.WithHelp("enter", "upload file / open folder")),

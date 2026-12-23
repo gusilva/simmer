@@ -298,7 +298,7 @@ func (f *AndroidFileSystem) internalTree(d gadb.Device) (FileNode, error) {
 		maxD = 4
 	}
 
-	out, err := d.RunShellCommand("run-as", f.PackageID, "ls", "-laR")
+	out, err := runLs(d, "run-as", f.PackageID, "ls", "-laR")
 	f.logger.LogExec("adb shell", []string{"run-as", f.PackageID, "ls", "-laR"}, out, err)
 	if err != nil {
 		return FileNode{}, fmt.Errorf("run-as %s ls -laR: %w", f.PackageID, err)
@@ -319,7 +319,7 @@ func (f *AndroidFileSystem) internalTree(d gadb.Device) (FileNode, error) {
 func (f *AndroidFileSystem) externalTree(d gadb.Device) (FileNode, error) {
 	path := androidExternalRoot(f.PackageID)
 
-	out, err := d.RunShellCommand("ls", "-laR", path)
+	out, err := runLs(d, "ls", "-laR", path)
 	f.logger.LogExec("adb shell", []string{"ls", "-laR", path}, out, err)
 	if err != nil {
 		return FileNode{}, fmt.Errorf("ls -laR %s: %w", path, err)
@@ -502,6 +502,12 @@ func isLsDirHeader(line string) bool {
 	return dir == "." || strings.HasPrefix(dir, "./")
 }
 
+// runLs runs an `ls` command line over gadb. gadb's shell has a terminal, where
+// ls escapes spaces and backslashes in names; piping its output stops that.
+func runLs(d gadb.Device, cmd string, args ...string) (string, error) {
+	return d.RunShellCommand(cmd, append(args, "| cat")...)
+}
+
 // parseLsLine parses one `ls -la` entry relative to curDir.
 // Returns (entry, true) on success; (zero, false) if the line should be skipped.
 func parseLsLine(line, curDir string) (lsEntry, bool) {
@@ -537,7 +543,14 @@ func parseLsLine(line, curDir string) (lsEntry, bool) {
 	if nameStart >= len(fields) {
 		return lsEntry{}, false
 	}
-	name := strings.Join(fields[nameStart:], " ")
+	// Taken from the line itself: joining fields would collapse the runs of
+	// spaces a name can hold.
+	name := line
+	for range nameStart {
+		name = strings.TrimLeft(name, " \t")
+		name = name[strings.IndexAny(name, " \t"):]
+	}
+	name = strings.TrimSuffix(name[1:], "\r")
 
 	// Strip symlink target ("name -> /target" → "name").
 	if idx := strings.Index(name, " -> "); idx >= 0 {
@@ -713,7 +726,7 @@ func (f *AndroidPathFileSystem) Tree(ctx context.Context, dev Device) (FileNode,
 	for i, arg := range args[1:] {
 		quoted[i] = sqSingleQuote(arg)
 	}
-	out, err := d.RunShellCommand(args[0], quoted...)
+	out, err := runLs(d, args[0], quoted...)
 	f.logger.LogExec("adb shell", args, out, err)
 	if err != nil {
 		return FileNode{}, fmt.Errorf("ls %s: %w", f.Path, err)

@@ -98,11 +98,13 @@ func (m model) View() tea.View {
 
 	// Primary overlays (db viewer, create/delete dialogs). Rendered before help
 	// so the help panel always sits on top.
-	if m.actionMenu != nil || m.platformPicker != nil || m.createIOSModal != nil || m.createAndModal != nil || m.deleteAlert != nil || m.deleteAppAlert != nil || m.closeAppAlert != nil || m.installAppModal != nil || m.dbViewerModal != nil || m.rnOptionsModal != nil || m.textPromptModal != nil || m.uploadPicker != nil || m.replaceAlert != nil {
+	if m.actionMenu != nil || m.platformPicker != nil || m.createIOSModal != nil || m.createAndModal != nil || m.deleteAlert != nil || m.deleteAppAlert != nil || m.closeAppAlert != nil || m.installAppModal != nil || m.dbViewerModal != nil || m.rnOptionsModal != nil || m.textPromptModal != nil || m.uploadFolder != nil || m.uploadPicker != nil || m.replaceAlert != nil {
 		var overlayStr string
 		switch {
 		case m.replaceAlert != nil:
 			overlayStr = m.replaceAlert.View()
+		case m.uploadFolder != nil:
+			overlayStr = m.uploadFolder.View()
 		case m.uploadPicker != nil:
 			overlayStr = m.uploadPicker.View()
 		case m.dbViewerModal != nil:

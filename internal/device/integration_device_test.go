@@ -379,3 +379,65 @@ func TestAndroidSharedStorageUpload(t *testing.T) {
 		})
 	}
 }
+
+// TestAndroidOneLevelListingFollowsSymlink covers /sdcard, a link to shared
+// storage, which the upload folder picker lists to browse its top.
+func TestAndroidOneLevelListingFollowsSymlink(t *testing.T) {
+	for _, kind := range []DeviceKind{KindVirtual, KindPhysical} {
+		t.Run(kindName(kind), func(t *testing.T) {
+			dev := requireDevice(t, PlatformAndroid, kind)
+			ctx, cancel := context.WithTimeout(context.Background(), time.Minute)
+			defer cancel()
+			node, err := NewAndroidDirFileSystem("/sdcard", nil).Tree(ctx, dev)
+			if err != nil {
+				t.Fatal(err)
+			}
+			for _, c := range node.Children {
+				if c.Name == "Download" && c.IsDir {
+					return
+				}
+			}
+			t.Fatalf("no Download folder in /sdcard: %+v", node.Children)
+		})
+	}
+}
+
+// TestAndroidListingKeepsNamesVerbatim: the listing's shell has a terminal, and
+// ls escapes names there unless its output is piped.
+func TestAndroidListingKeepsNamesVerbatim(t *testing.T) {
+	for _, kind := range []DeviceKind{KindVirtual, KindPhysical} {
+		t.Run(kindName(kind), func(t *testing.T) {
+			dev := requireDevice(t, PlatformAndroid, kind)
+			ctx, cancel := context.WithTimeout(context.Background(), time.Minute)
+			defer cancel()
+			serial, err := resolveAndroidSerial(ctx, dev.ID)
+			if err != nil {
+				t.Fatal(err)
+			}
+			tmp, err := exec.CommandContext(ctx, "adb", "-s", serial, "shell", "mktemp -d /sdcard/.simmer-test.XXXXXXXX").Output()
+			if err != nil {
+				t.Fatal(err)
+			}
+			dir := strings.TrimSpace(string(tmp))
+			if !strings.HasPrefix(dir, "/sdcard/.simmer-test.") || filepath.Dir(dir) != "/sdcard" {
+				t.Fatalf("unexpected temp directory: %q", dir)
+			}
+			defer func() {
+				if out, err := exec.Command("adb", "-s", serial, "shell", "rm -rf "+sqSingleQuote(dir)).CombinedOutput(); err != nil {
+					t.Errorf("cleanup: %v (%s)", err, out)
+				}
+			}()
+			const name = `My  Folder\ (1)`
+			if out, err := exec.CommandContext(ctx, "adb", "-s", serial, "shell", "mkdir "+sqSingleQuote(dir+"/"+name)).CombinedOutput(); err != nil {
+				t.Fatalf("mkdir: %v (%s)", err, out)
+			}
+			node, err := NewAndroidDirFileSystem(dir, nil).Tree(ctx, dev)
+			if err != nil {
+				t.Fatal(err)
+			}
+			if len(node.Children) != 1 || node.Children[0].Name != name {
+				t.Fatalf("listed %+v, want %q", node.Children, name)
+			}
+		})
+	}
+}

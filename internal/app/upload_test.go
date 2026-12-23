@@ -28,12 +28,14 @@ func press(t *testing.T, m model, code rune) (model, tea.Cmd) {
 // openPicker runs the flow up to a picker listing $HOME/Downloads.
 func openPicker(t *testing.T, m model, dev device.Device) model {
 	t.Helper()
-	next, _ := m.update(ui.ChooseUploadMsg{Device: dev, Dir: "/sdcard/Books"})
+	next, cmd := m.update(ui.ChooseUploadMsg{Device: dev, Dir: "/sdcard/Books"})
 	m = next.(model)
-	if m.textPromptModal == nil {
-		t.Fatal("expected the destination folder prompt")
+	if m.uploadFolder == nil || cmd().(ui.RequestUploadFolderMsg).Dir != "/sdcard/Books" {
+		t.Fatal("expected the folder picker in the suggested folder")
 	}
-	next, cmd := m.update(ui.TextPromptSubmittedMsg{Kind: ui.TextPromptUploadDir, Device: dev, Value: " /sdcard/Books/ "})
+	next, _ = m.update(uploadFolderListedMsg{dir: "/sdcard/Books"})
+	m, cmd = press(t, next.(model), tea.KeyEnter)
+	next, cmd = m.update(cmd())
 	m = next.(model)
 	if m.uploadPicker == nil {
 		t.Fatal("expected the file picker")

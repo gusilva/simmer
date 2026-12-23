@@ -1,7 +1,6 @@
 package app
 
 import (
-	"fmt"
 	"io"
 	"path/filepath"
 	"time"
@@ -124,7 +123,7 @@ func (m model) update(msg tea.Msg) (tea.Model, tea.Cmd) {
 				m.dbViewerModal = nil
 				return m, nil
 			}
-			if m.actionMenu == nil && m.platformPicker == nil && m.createIOSModal == nil && m.createAndModal == nil && m.deleteAlert == nil && m.deleteAppAlert == nil && m.installAppModal == nil && m.rnOptionsModal == nil && m.textPromptModal == nil && m.uploadPicker == nil && m.replaceAlert == nil {
+			if m.actionMenu == nil && m.platformPicker == nil && m.createIOSModal == nil && m.createAndModal == nil && m.deleteAlert == nil && m.deleteAppAlert == nil && m.installAppModal == nil && m.rnOptionsModal == nil && m.textPromptModal == nil && m.uploadFolder == nil && m.uploadPicker == nil && m.replaceAlert == nil {
 				modal := dbviewer.New(func() tea.Msg { return ui.CancelOverlayMsg{} }, m.sess)
 				modal.SetSize(m.width, m.height)
 				m.dbViewerModal = &modal
@@ -136,6 +135,11 @@ func (m model) update(msg tea.Msg) (tea.Model, tea.Cmd) {
 		if m.replaceAlert != nil {
 			updated, cmd := m.replaceAlert.Update(msg)
 			m.replaceAlert = &updated
+			return m, cmd
+		}
+		if m.uploadFolder != nil {
+			updated, cmd := m.uploadFolder.Update(msg)
+			m.uploadFolder = &updated
 			return m, cmd
 		}
 		if m.uploadPicker != nil {
@@ -458,15 +462,25 @@ func (m model) update(msg tea.Msg) (tea.Model, tea.Cmd) {
 		if m.stopUpload != nil || !m.sameFilesDevice(msg.Device) {
 			return m, nil
 		}
-		dev := msg.Device
-		modal, cmd := ui.NewTextPromptModal(ui.TextPromptUploadDir, "Upload to folder on "+dev.Name,
-			ui.DefaultUploadDir, msg.Dir, dev, device.App{}, func(v string) error {
-				if !device.CanUploadTo(dev, cleanUploadDir(v)) {
-					return fmt.Errorf("use a shared-storage folder, e.g. %s", ui.DefaultUploadDir)
-				}
-				return nil
-			})
-		m.textPromptModal = &modal
+		modal, cmd := ui.NewUploadFolderModal(msg.Device, msg.Dir)
+		m.uploadFolder = &modal
+		return m, cmd
+
+	case ui.RequestUploadFolderMsg:
+		return m, m.listUploadFolderCmd(msg.Device, msg.Dir)
+
+	case uploadFolderListedMsg:
+		if m.uploadFolder != nil {
+			m.uploadFolder.SetListing(msg.dir, msg.entries, msg.err)
+		}
+		return m, nil
+
+	case ui.UploadFolderMsg:
+		m.uploadFolder = nil
+		if m.stopUpload != nil || !m.sameFilesDevice(msg.Device) {
+			return m, nil
+		}
+		cmd := m.openUploadPicker(msg.Device, msg.Dir)
 		return m, cmd
 
 	case ui.UploadSourceMsg:
@@ -637,12 +651,6 @@ func (m model) update(msg tea.Msg) (tea.Model, tea.Cmd) {
 	case ui.TextPromptSubmittedMsg:
 		m.textPromptModal = nil
 		switch msg.Kind {
-		case ui.TextPromptUploadDir:
-			if m.stopUpload != nil || !m.sameFilesDevice(msg.Device) {
-				return m, nil
-			}
-			cmd := m.openUploadPicker(msg.Device, cleanUploadDir(msg.Value))
-			return m, cmd
 		case ui.TextPromptReversePort:
 			return m, tea.Batch(m.reversePortCmd(msg.Device, msg.Value), m.setStatus("Reversing tcp:"+msg.Value+"…", ui.StatusInfo))
 		case ui.TextPromptBundler:
@@ -943,7 +951,7 @@ func (m model) update(msg tea.Msg) (tea.Model, tea.Cmd) {
 		// Complex modals swallow all clicks — same overlays that intercept
 		// every key in the tea.KeyPressMsg case above.
 		if m.actionMenu != nil || m.platformPicker != nil || m.createIOSModal != nil || m.createAndModal != nil ||
-			m.installAppModal != nil || m.rnOptionsModal != nil || m.textPromptModal != nil || m.uploadPicker != nil ||
+			m.installAppModal != nil || m.rnOptionsModal != nil || m.textPromptModal != nil || m.uploadFolder != nil || m.uploadPicker != nil ||
 			m.infoOverlay != nil || m.doctorOverlay != nil || m.helpOverlay != nil {
 			return m, nil
 		}
@@ -1000,7 +1008,7 @@ func (m model) update(msg tea.Msg) (tea.Model, tea.Cmd) {
 
 	case ui.CancelOverlayMsg:
 		var cancelled tea.Cmd
-		if m.uploadPicker != nil || m.replaceAlert != nil {
+		if m.uploadFolder != nil || m.uploadPicker != nil || m.replaceAlert != nil {
 			cancelled = m.cancelUpload()
 		}
 		m.actionMenu = nil

@@ -27,10 +27,13 @@ func androidListArgs(path string, entriesOnly bool) []string {
 	flag := "-laR"
 	if entriesOnly {
 		flag = "-la"
+		// Without the slash, a symlinked directory such as /sdcard lists as
+		// the link itself instead of its entries.
+		path = strings.TrimSuffix(path, "/") + "/"
 	}
 
 	args := []string{"ls", flag, path}
-	if pkg, private := androidPackageForPath(path); private {
+	if pkg, private := androidPackageForPath(strings.TrimSuffix(path, "/")); private {
 		args = append([]string{"run-as", pkg}, args...)
 	}
 

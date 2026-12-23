@@ -6,7 +6,6 @@ import (
 	"os"
 	"path"
 	"path/filepath"
-	"strings"
 
 	"simmer/internal/device"
 	"simmer/internal/ui"
@@ -18,6 +17,20 @@ type uploadSourceMsg struct {
 	ui.UploadSourceMsg
 	ctx     context.Context
 	replace bool
+}
+
+type uploadFolderListedMsg struct {
+	dir     string
+	entries []device.FileNode
+	err     error
+}
+
+func (m model) listUploadFolderCmd(dev device.Device, dir string) tea.Cmd {
+	sess := m.sess
+	return func() tea.Msg {
+		node, err := sess.FileTree(context.Background(), dev, device.Directory(dir), device.OneLevel)
+		return uploadFolderListedMsg{dir: dir, entries: node.Children, err: err}
+	}
 }
 
 type uploadDoneMsg struct {
@@ -51,7 +64,7 @@ func (m *model) openUploadPicker(dev device.Device, dir string) tea.Cmd {
 }
 
 func (m *model) cancelUpload() tea.Cmd {
-	m.uploadPicker, m.replaceAlert, m.pendingReplace = nil, nil, uploadSourceMsg{}
+	m.uploadFolder, m.uploadPicker, m.replaceAlert, m.pendingReplace = nil, nil, nil, uploadSourceMsg{}
 	m.endUpload()
 	return m.setStatus("Upload canceled", ui.StatusInfo)
 }
@@ -112,14 +125,4 @@ func (m *model) uploadFinished(msg uploadDoneMsg) tea.Cmd {
 		return status
 	}
 	return tea.Batch(status, m.loadSubtreeCmd(msg.Device, msg.Dir))
-}
-
-// cleanUploadDir trims what a typed path commonly carries (spaces, a final
-// slash) without ever resolving "..", which would widen the destination.
-func cleanUploadDir(v string) string {
-	v = strings.TrimSpace(v)
-	if len(v) > 1 {
-		v = strings.TrimRight(v, "/")
-	}
-	return v
 }

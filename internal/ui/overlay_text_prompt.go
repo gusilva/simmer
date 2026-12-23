@@ -22,7 +22,6 @@ const (
 	TextPromptBundler TextPromptKind = iota
 	TextPromptLogPath
 	TextPromptReversePort
-	TextPromptUploadDir
 )
 
 // TextPromptModal collects one line of free text (bundler host:port, a log
