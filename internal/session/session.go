@@ -38,6 +38,8 @@ type Session struct {
 	coord  *device.Coordinator
 	logger *logging.Logger
 	cfg    config.Config
+	// version is the running build, reported by Doctor. Fixed at construction.
+	version string
 
 	// mu guards everything that changes after construction: the roster is
 	// replaced by discovery on one goroutine and read by resolution on
@@ -57,8 +59,8 @@ func New(coord *device.Coordinator, logger *logging.Logger, cfg config.Config) *
 // NewDefault returns a Session wired to the standard managers (iOS
 // simulators, physical iOS, Android emulators, physical Android) with
 // configuration loaded from disk. A config read failure is returned
-// alongside a usable Session carrying defaults.
-func NewDefault(logger *logging.Logger) (*Session, error) {
+// alongside a usable Session carrying defaults. version is the running build.
+func NewDefault(version string, logger *logging.Logger) (*Session, error) {
 	cfg, err := config.Load()
 	coord := device.NewCoordinator(
 		device.NewIOSManager(logger),
@@ -68,6 +70,7 @@ func NewDefault(logger *logging.Logger) (*Session, error) {
 	)
 	s := New(coord, logger, cfg)
 	s.cfgErr = err
+	s.version = version
 	return s, err
 }
 

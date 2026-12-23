@@ -61,7 +61,7 @@ func TestAppVersionPrefersShortVersion(t *testing.T) {
 
 func TestRunUnknownVerbIsUsageError(t *testing.T) {
 	var out, errBuf bytes.Buffer
-	code := Run(context.Background(), []string{"wobble"}, nil, Streams{Out: &out, Err: &errBuf})
+	code := Run(context.Background(), []string{"wobble"}, "v1.2.3", nil, Streams{Out: &out, Err: &errBuf})
 
 	if code != exitUsage {
 		t.Errorf("exit code %d, want %d", code, exitUsage)
@@ -73,13 +73,28 @@ func TestRunUnknownVerbIsUsageError(t *testing.T) {
 
 func TestRunHelpIsSuccess(t *testing.T) {
 	var out, errBuf bytes.Buffer
-	code := Run(context.Background(), []string{"help"}, nil, Streams{Out: &out, Err: &errBuf})
+	code := Run(context.Background(), []string{"help"}, "v1.2.3", nil, Streams{Out: &out, Err: &errBuf})
 
 	if code != exitOK {
 		t.Errorf("exit code %d, want %d", code, exitOK)
 	}
 	if !strings.Contains(out.String(), "simmer db query") {
 		t.Errorf("help omits the db query verb: %q", out.String())
+	}
+}
+
+func TestRunVersion(t *testing.T) {
+	var out, errBuf bytes.Buffer
+	streams := Streams{Out: &out, Err: &errBuf}
+
+	if code := Run(context.Background(), []string{"version"}, "v1.2.3", nil, streams); code != exitOK {
+		t.Errorf("exit code %d, want %d", code, exitOK)
+	}
+	if out.String() != "simmer v1.2.3\n" {
+		t.Errorf("stdout = %q", out.String())
+	}
+	if code := Run(context.Background(), []string{"version", "--json"}, "v1.2.3", nil, streams); code != exitUsage {
+		t.Errorf("extra argument: exit %d, want %d", code, exitUsage)
 	}
 }
 

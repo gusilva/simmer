@@ -29,13 +29,22 @@ type Streams struct {
 // Run executes one headless verb. args is the argument list after the
 // program name and the global flags, and is never empty — an empty args
 // list means the TUI should run instead. The returned value is the process
-// exit code.
-func Run(ctx context.Context, args []string, logger *logging.Logger, io Streams) int {
+// exit code. version is the running build.
+func Run(ctx context.Context, args []string, version string, logger *logging.Logger, io Streams) int {
 	verb, rest := args[0], args[1:]
 
 	switch verb {
 	case "help", "-h", "--help":
 		usage(io.Out)
+		return exitOK
+	case "version":
+		// Answered before the session exists, so it never reads the config
+		// or touches a device.
+		if len(rest) > 0 {
+			writef(io.Err, "error: version takes no arguments\n")
+			return exitUsage
+		}
+		writef(io.Out, "simmer %s\n", version)
 		return exitOK
 	case "devices", "apps", "db", "reverse", "doctor":
 	default:
@@ -44,7 +53,7 @@ func Run(ctx context.Context, args []string, logger *logging.Logger, io Streams)
 		return exitUsage
 	}
 
-	sess, err := session.NewDefault(logger)
+	sess, err := session.NewDefault(version, logger)
 	if err != nil {
 		// A bad config file is worth reporting but not fatal: defaults apply.
 		writef(io.Err, "warning: %v\n", err)
@@ -116,6 +125,7 @@ Commands:
                                        adb reverse tcp:<port> tcp:<port> (Android)
   simmer doctor                        check tools, services and devices; exits 1
                                        when a platform is unusable
+  simmer version                       print the installed version (also --version)
 
 Device references (--device):
   a UDID or adb serial, a device name, a unique fragment of a name, or

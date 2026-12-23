@@ -15,6 +15,7 @@ JSON out, a meaningful exit code.
   - [`simmer db query`](#simmer-db-query)
   - [`simmer reverse`](#simmer-reverse)
   - [`simmer doctor`](#simmer-doctor)
+  - [`simmer version`](#simmer-version)
 - [Output formats](#output-formats)
 - [Exit codes](#exit-codes)
 - [Warnings and errors](#warnings-and-errors)
@@ -78,7 +79,7 @@ Flags accept one or two dashes (`-json` and `--json` are the same flag) and bool
 | `--pprof <addr>` | off | Serve `net/http/pprof` (development builds only) |
 | `--heap-out <prefix>` | off | Write heap profiles on `SIGUSR1` and on exit (development builds only) |
 
-### Flags accepted by every command
+### Flags accepted by every command except `version`
 
 | Flag | Meaning |
 | --- | --- |
@@ -514,6 +515,7 @@ $ simmer doctor
                                      fix: adb start-server
 ✓  services     xcode developer dir  /Applications/Xcode.app/Contents/Developer
 ✓  environment  android sdk          /Users/me/Library/Android/sdk
+✓  environment  simmer               v1.9.8
 ✓  environment  config               /Users/me/.config/simmer/config.toml
 !  devices      R5CT1234             Android device unauthorized: accept the USB debugging prompt on the device
 ```
@@ -522,7 +524,7 @@ $ simmer doctor
 | --- | --- |
 | `tools` | Every host binary Simmer runs: `xcrun`, `xcodebuild`, `adb`, `emulator`, `avdmanager`, `aapt`, `sqlite3` |
 | `services` | The adb server is running; an Xcode developer directory is selected |
-| `environment` | The Android SDK is found; `config.toml` loads |
+| `environment` | The installed Simmer version; the Android SDK is found; `config.toml` loads |
 | `devices` | Connected devices that need you (an unauthorized phone, a locked iPhone), and any platform discovery could not ask |
 
 Each check is `✓` ok, `!` warn — one capability is degraded — or `✗` fail — a whole platform is
@@ -548,6 +550,16 @@ $ simmer doctor --json | jq '.[] | select(.status != "ok")'
 ```
 
 In the TUI the same report is the `D` key, and `A` starts the adb server.
+
+### `simmer version`
+
+Prints the installed version and exits, without reading the config or looking for devices.
+`simmer --version` does the same. A build that was not stamped with a release tag says `dev`.
+
+```console
+$ simmer version
+simmer v1.9.8
+```
 
 ## Output formats
 

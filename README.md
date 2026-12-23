@@ -111,13 +111,14 @@ simmer db ls --device booted --app com.acme.app   # SQLite databases in an app's
 simmer db ls --device booted --path /storage/emulated/0/Download  # …or under any directory
 simmer db query --device booted --app com.acme.app \
   --db /data/data/com.acme.app/databases/rooms.db "select count(*) from rooms"
+simmer version                                    # the installed version (also --version)
 ```
 
 A `--device` reference is a UDID or adb serial, a device name, an unambiguous fragment of a name, or
 `booted`. Omit it and the only running device is used; a reference matching several devices is reported
 with the candidates rather than resolved arbitrarily.
 
-Every command takes `--json` for machine-readable output. `apps` additionally takes `--fast` (skip all
+Every command except `version` takes `--json` for machine-readable output. `apps` additionally takes `--fast` (skip all
 per-app lookups) and `--react-native=false` (keep version names, skip React Native detection). Exit
 status is `1` for a failed operation and `2` for a command-line error.
 

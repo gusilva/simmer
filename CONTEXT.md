@@ -38,7 +38,7 @@ _Avoid_: query file, query text
 **adb server** — The host-side background process every Android device, emulator or physical, is reached through. While it is not running, Android devices are *unreachable*: an emulator may well be running, but Simmer cannot tell, so it is never reported as off. Simmer reports a stopped adb server and offers to start it; it never starts one on its own, because a user may have stopped it deliberately.
 _Avoid_: adb daemon, bridge
 
-**Health check** — One fact about whether Simmer can do its job on this machine: a tool present, a service running, a connected device authorized. Each carries a severity — ok, warn (one capability is degraded), fail (a whole platform is unusable) — and, when not ok, what it breaks and how to fix it.
+**Health check** — One fact about whether Simmer can do its job on this machine: a tool present, a service running, a connected device authorized. Which Simmer is installed is one too, always ok, so that a report says what produced it. Each carries a severity — ok, warn (one capability is degraded), fail (a whole platform is unusable) — and, when not ok, what it breaks and how to fix it.
 
 **Doctor report** — Every health check, asked of the Session the same way by the TUI and by `simmer doctor`. It reports and prescribes; it never fixes anything itself.
 

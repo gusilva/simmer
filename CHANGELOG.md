@@ -4,6 +4,8 @@
 
 ### Added
 
+- **`simmer version`** (or `--version`) prints the installed version, and
+  `simmer doctor` and the TUI's `D` screen list it too.
 - **SQL editor with vim keys.** The SQLite viewer's query pane is now a
   real editor (goeditor) with normal, insert, visual, command and search
   modes. The footer badge shows the current mode. Vim mode is on by default

@@ -43,6 +43,14 @@ func (s *Session) Doctor(ctx context.Context) DoctorReport {
 	defer cancel()
 
 	checks := hostHealth(ctx)
+	if s.version != "" {
+		checks = append(checks, device.HealthCheck{
+			Section:  device.SectionEnvironment,
+			Name:     "simmer",
+			Severity: device.SeverityOK,
+			Detail:   s.version,
+		})
+	}
 	checks = append(checks, s.configCheck())
 
 	res := s.ListDevices(ctx)

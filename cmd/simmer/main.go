@@ -20,6 +20,7 @@ func main() {
 	logEnabled := flag.Bool("log", false, "enable structured command logging")
 	logLevel := flag.String("log-level", "INFO", "logging level: ERROR, WARN, INFO, TRACE")
 	fresh := flag.Bool("fresh", false, "open the TUI without resuming the last view")
+	showVersion := flag.Bool("version", false, "print the installed version")
 
 	// Help is answered before flag parsing so that `simmer --help` prints to
 	// stdout and exits 0, rather than being rejected as an unknown global
@@ -64,8 +65,12 @@ func main() {
 
 	// A command word selects headless mode; bare "simmer" opens the TUI.
 	// Both modes share the global logging flags parsed above.
-	if args := flag.Args(); len(args) > 0 {
-		code := cli.Run(context.Background(), args, logger, cli.Streams{Out: os.Stdout, Err: os.Stderr})
+	args := flag.Args()
+	if *showVersion {
+		args = append([]string{"version"}, args...)
+	}
+	if len(args) > 0 {
+		code := cli.Run(context.Background(), args, version, logger, cli.Streams{Out: os.Stdout, Err: os.Stderr})
 		stopProfiling()
 		os.Exit(code)
 	}
