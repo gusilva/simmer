@@ -4,9 +4,9 @@ import (
 	"bytes"
 	"testing"
 
-	"simmer/internal/device"
-
 	"charm.land/bubbles/v2/list"
+
+	"simmer/internal/device"
 )
 
 func TestItem_Methods(t *testing.T) {

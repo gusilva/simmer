@@ -3,9 +3,9 @@ package ui
 import (
 	"testing"
 
-	"simmer/internal/device"
-
 	tea "charm.land/bubbletea/v2"
+
+	"simmer/internal/device"
 )
 
 func TestFilesUploadAction(t *testing.T) {

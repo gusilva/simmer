@@ -3,9 +3,9 @@ package dbviewer
 import (
 	"testing"
 
-	"simmer/internal/config"
-
 	tea "charm.land/bubbletea/v2"
+
+	"simmer/internal/config"
 )
 
 func TestSettings_VimToggle(t *testing.T) {

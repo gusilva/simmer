@@ -9,10 +9,10 @@ import (
 	"time"
 	"unicode"
 
+	tea "charm.land/bubbletea/v2"
+
 	"simmer/internal/device"
 	"simmer/internal/ui"
-
-	tea "charm.land/bubbletea/v2"
 )
 
 // logFileName derives a filesystem-safe "<label>.log" name from an app.

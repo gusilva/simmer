@@ -4,10 +4,10 @@ import (
 	"fmt"
 	"strings"
 
+	"charm.land/lipgloss/v2"
+
 	"simmer/internal/device"
 	"simmer/internal/theme"
-
-	"charm.land/lipgloss/v2"
 )
 
 // TopBarParams holds all data needed to render the top bar.

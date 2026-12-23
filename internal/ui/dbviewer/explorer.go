@@ -6,11 +6,11 @@ import (
 	"strings"
 	"unicode"
 
-	"simmer/internal/device"
-	"simmer/internal/theme"
-
 	tea "charm.land/bubbletea/v2"
 	"charm.land/lipgloss/v2"
+
+	"simmer/internal/device"
+	"simmer/internal/theme"
 )
 
 type explorerNodeKind int

@@ -4,12 +4,12 @@ import (
 	"strings"
 	"testing"
 
+	tea "charm.land/bubbletea/v2"
+	"github.com/charmbracelet/x/ansi"
+
 	"simmer/internal/config"
 	"simmer/internal/device"
 	"simmer/internal/session"
-
-	tea "charm.land/bubbletea/v2"
-	"github.com/charmbracelet/x/ansi"
 )
 
 func TestRestoreTable_SelectsItOnceListed(t *testing.T) {

@@ -7,11 +7,11 @@ import (
 	"io"
 	"os"
 
+	"github.com/sirupsen/logrus"
+
 	"simmer/internal/app"
 	"simmer/internal/cli"
 	"simmer/internal/logging"
-
-	"github.com/sirupsen/logrus"
 )
 
 var version = "dev"

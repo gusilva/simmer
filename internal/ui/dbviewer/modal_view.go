@@ -5,10 +5,10 @@ import (
 	"strings"
 	"time"
 
-	"simmer/internal/theme"
-
 	"charm.land/lipgloss/v2"
 	"github.com/charmbracelet/x/ansi"
+
+	"simmer/internal/theme"
 )
 
 // View renders the DB viewer as an ANSI string for overlay placement.

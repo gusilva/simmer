@@ -3,14 +3,14 @@ package dbviewer
 import (
 	"strings"
 
-	"simmer/internal/config"
-	"simmer/internal/theme"
-
 	"charm.land/bubbles/v2/filepicker"
 	"charm.land/bubbles/v2/textarea"
 	"charm.land/bubbles/v2/textinput"
 	tea "charm.land/bubbletea/v2"
 	"charm.land/lipgloss/v2"
+
+	"simmer/internal/config"
+	"simmer/internal/theme"
 )
 
 type settingsFocus int

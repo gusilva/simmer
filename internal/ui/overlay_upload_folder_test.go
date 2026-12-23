@@ -4,9 +4,9 @@ import (
 	"errors"
 	"testing"
 
-	"simmer/internal/device"
-
 	tea "charm.land/bubbletea/v2"
+
+	"simmer/internal/device"
 )
 
 func TestUploadFolderModal(t *testing.T) {

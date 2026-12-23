@@ -4,10 +4,10 @@ import (
 	"strings"
 	"testing"
 
-	"simmer/internal/device"
-
 	tea "charm.land/bubbletea/v2"
 	"charm.land/lipgloss/v2"
+
+	"simmer/internal/device"
 )
 
 // ─── SetFocused / SetSize / Width ────────────────────────────────────────────

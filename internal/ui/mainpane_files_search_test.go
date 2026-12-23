@@ -4,9 +4,9 @@ import (
 	"strings"
 	"testing"
 
-	"simmer/internal/device"
-
 	tea "charm.land/bubbletea/v2"
+
+	"simmer/internal/device"
 )
 
 // sandboxPane builds a Files panel over an app-storage tree: a synthetic

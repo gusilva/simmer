@@ -5,10 +5,10 @@ import (
 	"image/color"
 	"strings"
 
-	"simmer/internal/device"
-
 	tea "charm.land/bubbletea/v2"
 	"charm.land/lipgloss/v2"
+
+	"simmer/internal/device"
 )
 
 // SidebarPane identifies which sub-panel of the sidebar holds focus.

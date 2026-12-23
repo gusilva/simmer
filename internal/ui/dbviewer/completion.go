@@ -4,9 +4,9 @@ import (
 	"slices"
 	"strings"
 
-	"simmer/internal/device"
-
 	"github.com/gusilva/goeditor/core"
+
+	"simmer/internal/device"
 )
 
 // sqlSchema is what completion knows about the open database: its tables and

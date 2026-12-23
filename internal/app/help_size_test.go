@@ -4,9 +4,9 @@ import (
 	"strings"
 	"testing"
 
-	"simmer/internal/ui"
-
 	"charm.land/bubbles/v2/help"
+
+	"simmer/internal/ui"
 )
 
 // Help must fit the smallest supported terminal with every key still on screen.

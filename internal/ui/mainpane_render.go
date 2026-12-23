@@ -4,10 +4,10 @@ import (
 	"fmt"
 	"strings"
 
-	"simmer/internal/device"
-
 	"charm.land/lipgloss/v2"
 	"github.com/charmbracelet/x/ansi"
+
+	"simmer/internal/device"
 )
 
 // View renders the main pane: a persistent device header, then two stacked

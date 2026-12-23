@@ -5,12 +5,12 @@ import (
 	"path/filepath"
 	"time"
 
+	"charm.land/bubbles/v2/spinner"
+	tea "charm.land/bubbletea/v2"
+
 	"simmer/internal/device"
 	"simmer/internal/ui"
 	"simmer/internal/ui/dbviewer"
-
-	"charm.land/bubbles/v2/spinner"
-	tea "charm.land/bubbletea/v2"
 )
 
 func (m model) Init() tea.Cmd {

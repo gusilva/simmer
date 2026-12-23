@@ -4,11 +4,11 @@ import (
 	"image/color"
 	"strings"
 
-	"simmer/internal/device"
-
 	tea "charm.land/bubbletea/v2"
 	"charm.land/lipgloss/v2"
 	"github.com/charmbracelet/x/ansi"
+
+	"simmer/internal/device"
 )
 
 // RunDoctorMsg asks the app to (re)run the Doctor report.

@@ -7,11 +7,11 @@ import (
 	"strings"
 	"time"
 
+	tea "charm.land/bubbletea/v2"
+
 	"simmer/internal/device"
 	"simmer/internal/session"
 	"simmer/internal/ui"
-
-	tea "charm.land/bubbletea/v2"
 )
 
 // defaultBundlerHostPort returns a Metro host:port that is actually

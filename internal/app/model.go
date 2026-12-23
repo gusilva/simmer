@@ -8,16 +8,16 @@ import (
 	"strings"
 	"time"
 
+	"charm.land/bubbles/v2/spinner"
+	tea "charm.land/bubbletea/v2"
+	"charm.land/lipgloss/v2"
+
 	"simmer/internal/device"
 	"simmer/internal/logging"
 	"simmer/internal/session"
 	"simmer/internal/ui"
 	"simmer/internal/ui/dbviewer"
 	"simmer/internal/viewstate"
-
-	"charm.land/bubbles/v2/spinner"
-	tea "charm.land/bubbletea/v2"
-	"charm.land/lipgloss/v2"
 )
 
 // ─── Model ────────────────────────────────────────────────────────────────

@@ -5,10 +5,10 @@ import (
 	"strconv"
 	"strings"
 
-	"simmer/internal/device"
-
 	tea "charm.land/bubbletea/v2"
 	"charm.land/lipgloss/v2"
+
+	"simmer/internal/device"
 )
 
 // Finding a file in the Files panel comes in two parts, because the tree
