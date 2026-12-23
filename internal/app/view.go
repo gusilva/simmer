@@ -167,7 +167,7 @@ func (m model) View() tea.View {
 
 	// Help overlay is always the topmost layer so it appears over the db viewer.
 	if m.helpOverlay != nil {
-		overlayStr := m.helpOverlay.View()
+		overlayStr := m.helpOverlay.View(m.width)
 		mW := lipgloss.Width(overlayStr)
 		mH := lipgloss.Height(overlayStr)
 		x := max((m.width-mW)/2, 0)
