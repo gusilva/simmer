@@ -25,6 +25,7 @@ func TestDoctor_ReportsHostConfigAndDevices(t *testing.T) {
 	}
 	broken := &device.MockManager{PlatformVal: device.PlatformIOS, ErrorVal: errors.New("simctl exploded")}
 	s := New(device.NewCoordinator(android, broken), nil, config.Default())
+	s.version = "v1.2.3"
 
 	r := s.Doctor(context.Background())
 
@@ -34,6 +35,7 @@ func TestDoctor_ReportsHostConfigAndDevices(t *testing.T) {
 	want := map[string]device.Severity{
 		"adb server": device.SeverityFail,
 		"config":     device.SeverityOK,
+		"simmer":     device.SeverityOK,
 		"R5C":        device.SeverityWarn,
 		"discovery":  device.SeverityWarn,
 	}
@@ -44,6 +46,11 @@ func TestDoctor_ReportsHostConfigAndDevices(t *testing.T) {
 	for name, sev := range want {
 		if got[name] != sev {
 			t.Errorf("%s = %q, want %q (checks: %+v)", name, got[name], sev, r.Checks)
+		}
+	}
+	for _, c := range r.Checks {
+		if c.Name == "simmer" && c.Detail != "v1.2.3" {
+			t.Errorf("simmer detail = %q, want the version", c.Detail)
 		}
 	}
 	if _, ok := got["ok"]; ok {

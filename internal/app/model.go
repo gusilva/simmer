@@ -127,7 +127,7 @@ func initialModel(version string, logger *logging.Logger, launchDir string) mode
 	// The Session owns device orchestration, deadlines and configuration;
 	// the TUI is one adapter over it. Verbs not yet migrated still reach the
 	// coordinator directly, which is the same one the Session uses.
-	sess, cfgErr := session.NewDefault(logger)
+	sess, cfgErr := session.NewDefault(version, logger)
 	coord := sess.Coordinator()
 	if cfgErr != nil {
 		logger.LogError("load config", cfgErr)
