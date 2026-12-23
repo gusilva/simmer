@@ -4,6 +4,7 @@ import (
 	"strings"
 
 	"charm.land/bubbles/v2/help"
+	"charm.land/bubbles/v2/key"
 	"charm.land/lipgloss/v2"
 )
 
@@ -16,19 +17,14 @@ type HelpOverlay struct {
 
 // NewHelpOverlay returns an overlay showing the given key map with matching title.
 func NewHelpOverlay(title string, keys help.KeyMap) HelpOverlay {
-	h := NewHelpModel()
-	h.ShowAll = true
-	return HelpOverlay{model: h, keys: keys, title: title}
+	return HelpOverlay{model: NewHelpModel(), keys: keys, title: title}
 }
 
-// View renders the overlay box as an ANSI string for compositor placement.
-// Content width is derived from the unconstrained rendered output so no line
-// is ever word-wrapped or truncated by lipgloss.
-func (o HelpOverlay) View() string {
-	// Render at unconstrained width so the help component never truncates.
-	h := o.model
-	h.SetWidth(0)
-	body := h.View(o.keys)
+// View renders the overlay box at most maxW cells wide: key columns that do not
+// fit beside each other move to further rows, so no key is cut off.
+func (o HelpOverlay) View(maxW int) string {
+	const chrome = 6 // border and horizontal padding
+	body := o.body(maxW - chrome)
 
 	titleStr := lipgloss.NewStyle().
 		Foreground(ColorAccent).
@@ -75,4 +71,19 @@ func (o HelpOverlay) View() string {
 
 	// Render without Width so lipgloss never word-wraps the pre-formatted text.
 	return box.Render(strings.Join(paddedLines, "\n"))
+}
+
+// body lays the key columns out in as many rows as width needs.
+func (o HelpOverlay) body(width int) string {
+	var rows []string
+	var row [][]key.Binding
+	for _, column := range o.keys.FullHelp() {
+		if len(row) > 0 && lipgloss.Width(o.model.FullHelpView(append(row, column))) > width {
+			rows = append(rows, o.model.FullHelpView(row))
+			row = nil
+		}
+		row = append(row, column)
+	}
+	rows = append(rows, o.model.FullHelpView(row))
+	return strings.Join(rows, "\n\n")
 }

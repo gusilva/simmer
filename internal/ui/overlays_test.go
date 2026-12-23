@@ -355,7 +355,7 @@ func TestDeleteAppAlert_Update_NonKeyMsg_NoOp(t *testing.T) {
 
 func TestHelpOverlay_New(t *testing.T) {
 	ov := NewHelpOverlay("Sidebar Help", SidebarKeys)
-	got := ov.View()
+	got := ov.View(120)
 	if !strings.Contains(got, "Sidebar Help") {
 		t.Error("expected title in help overlay view")
 	}
@@ -363,7 +363,7 @@ func TestHelpOverlay_New(t *testing.T) {
 
 func TestHelpOverlay_View_ContainsDismissHint(t *testing.T) {
 	ov := NewHelpOverlay("Main Pane", MainPaneKeys)
-	got := ov.View()
+	got := ov.View(120)
 	if !strings.Contains(got, "close") {
 		t.Error("expected dismiss hint in help overlay")
 	}
@@ -371,7 +371,7 @@ func TestHelpOverlay_View_ContainsDismissHint(t *testing.T) {
 
 func TestHelpOverlay_View_ContainsKeys(t *testing.T) {
 	ov := NewHelpOverlay("Global", GlobalKeys)
-	got := ov.View()
+	got := ov.View(120)
 	// GlobalKeys includes "?" and "q" bindings.
 	if !strings.Contains(got, "?") {
 		t.Error("expected ? binding in global help overlay")
