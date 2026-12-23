@@ -7,10 +7,10 @@ import (
 	"path"
 	"path/filepath"
 
+	tea "charm.land/bubbletea/v2"
+
 	"simmer/internal/device"
 	"simmer/internal/ui"
-
-	tea "charm.land/bubbletea/v2"
 )
 
 type uploadSourceMsg struct {

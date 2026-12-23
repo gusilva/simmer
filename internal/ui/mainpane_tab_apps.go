@@ -3,9 +3,9 @@ package ui
 import (
 	"strings"
 
-	"simmer/internal/device"
-
 	"charm.land/lipgloss/v2"
+
+	"simmer/internal/device"
 )
 
 // ── Apps tab ───────────────────────────────────────────────────────────

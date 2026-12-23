@@ -1,17 +1,16 @@
 package app
 
 import (
-	"simmer/internal/config"
-	"simmer/internal/session"
 	"strings"
-
 	"testing"
 
+	tea "charm.land/bubbletea/v2"
+
+	"simmer/internal/config"
 	"simmer/internal/device"
+	"simmer/internal/session"
 	"simmer/internal/ui"
 	"simmer/internal/ui/dbviewer"
-
-	tea "charm.land/bubbletea/v2"
 )
 
 func TestErrPreview_Nil(t *testing.T) {

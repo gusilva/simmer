@@ -1,14 +1,13 @@
 package dbviewer
 
 import (
-	"simmer/internal/config"
-	"simmer/internal/session"
-
 	"testing"
 
-	"simmer/internal/device"
-
 	tea "charm.land/bubbletea/v2"
+
+	"simmer/internal/config"
+	"simmer/internal/device"
+	"simmer/internal/session"
 )
 
 // newTestModalWithTables returns a Modal sized to fill a 120x40 screen (as

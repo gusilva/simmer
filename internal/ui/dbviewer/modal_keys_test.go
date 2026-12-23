@@ -7,10 +7,10 @@ import (
 	"testing"
 	"time"
 
+	tea "charm.land/bubbletea/v2"
+
 	"simmer/internal/device"
 	"simmer/internal/ui/uitest"
-
-	tea "charm.land/bubbletea/v2"
 )
 
 type closedMsg struct{}

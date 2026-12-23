@@ -3,12 +3,12 @@ package dbviewer
 import (
 	"image/color"
 
-	"simmer/internal/theme"
-
 	"charm.land/lipgloss/v2"
 	"github.com/alecthomas/chroma/v2"
 	"github.com/alecthomas/chroma/v2/styles"
 	goeditor "github.com/gusilva/goeditor"
+
+	"simmer/internal/theme"
 )
 
 // sqlLexer is the chroma lexer the query editor highlights with. "sqlite3"

@@ -4,10 +4,10 @@ import (
 	"strings"
 	"testing"
 
-	"simmer/internal/device"
-
 	"charm.land/lipgloss/v2"
 	"github.com/charmbracelet/x/ansi"
+
+	"simmer/internal/device"
 )
 
 func TestRenderTopBar(t *testing.T) {

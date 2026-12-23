@@ -5,10 +5,10 @@ import (
 	"testing"
 	"time"
 
+	tea "charm.land/bubbletea/v2"
+
 	"simmer/internal/device"
 	"simmer/internal/ui"
-
-	tea "charm.land/bubbletea/v2"
 )
 
 func TestMouseClick_Sidebar_SetsFocusAndClamps(t *testing.T) {

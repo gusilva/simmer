@@ -4,11 +4,11 @@ import (
 	"strings"
 	"testing"
 
-	"simmer/internal/device"
-	"simmer/internal/ui"
-
 	tea "charm.land/bubbletea/v2"
 	"github.com/charmbracelet/x/ansi"
+
+	"simmer/internal/device"
+	"simmer/internal/ui"
 )
 
 // sizedModel is a TUI with a device and its apps loaded, optionally with the

@@ -3,10 +3,10 @@ package app
 import (
 	"time"
 
+	tea "charm.land/bubbletea/v2"
+
 	"simmer/internal/device"
 	"simmer/internal/ui"
-
-	tea "charm.land/bubbletea/v2"
 )
 
 // doubleClickThreshold is the max gap between two clicks on an

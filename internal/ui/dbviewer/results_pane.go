@@ -4,12 +4,12 @@ import (
 	"fmt"
 	"strings"
 
-	"simmer/internal/theme"
-
 	"charm.land/bubbles/v2/table"
 	tea "charm.land/bubbletea/v2"
 	"charm.land/lipgloss/v2"
 	"github.com/charmbracelet/x/ansi"
+
+	"simmer/internal/theme"
 )
 
 // ResultsPane renders the query results below the horizontal divider.

@@ -4,9 +4,9 @@ import (
 	"fmt"
 	"testing"
 
-	"simmer/internal/device"
-
 	tea "charm.land/bubbletea/v2"
+
+	"simmer/internal/device"
 )
 
 func benchModel(b *testing.B, n int) model {

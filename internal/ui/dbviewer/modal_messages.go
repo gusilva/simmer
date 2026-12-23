@@ -1,10 +1,10 @@
 package dbviewer
 
 import (
+	tea "charm.land/bubbletea/v2"
+
 	"simmer/internal/config"
 	"simmer/internal/device"
-
-	tea "charm.land/bubbletea/v2"
 )
 
 // SettingsSavedMsg is returned after a config save attempt completes.

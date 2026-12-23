@@ -1,10 +1,10 @@
 package dbviewer
 
 import (
+	"charm.land/lipgloss/v2"
+
 	"simmer/internal/device"
 	"simmer/internal/theme"
-
-	"charm.land/lipgloss/v2"
 )
 
 // File returns the database the viewer is attached to.

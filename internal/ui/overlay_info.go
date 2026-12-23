@@ -4,10 +4,10 @@ import (
 	"os/exec"
 	"strings"
 
-	"simmer/internal/device"
-
 	tea "charm.land/bubbletea/v2"
 	"charm.land/lipgloss/v2"
+
+	"simmer/internal/device"
 )
 
 // InfoOverlay is the dismissible right-side sheet showing device metadata. It is

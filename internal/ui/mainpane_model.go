@@ -3,9 +3,9 @@ package ui
 import (
 	"strings"
 
-	"simmer/internal/device"
-
 	"charm.land/bubbles/v2/help"
+
+	"simmer/internal/device"
 )
 
 // mainPanel identifies which of the two stacked panels is expanded. The other

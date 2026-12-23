@@ -5,10 +5,10 @@ import (
 	"os"
 	"strings"
 
+	tea "charm.land/bubbletea/v2"
+
 	"simmer/internal/device"
 	"simmer/internal/session"
-
-	tea "charm.land/bubbletea/v2"
 )
 
 // target identifies the database this modal is attached to, for the Session

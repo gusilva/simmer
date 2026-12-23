@@ -10,11 +10,11 @@ import (
 	"strings"
 	"testing"
 
+	tea "charm.land/bubbletea/v2"
+
 	"simmer/internal/device"
 	"simmer/internal/ui"
 	"simmer/internal/ui/uitest"
-
-	tea "charm.land/bubbletea/v2"
 )
 
 const longName = "com.android.adservices.api.something.very.long.package.name.that.keeps.going.on.and.on"

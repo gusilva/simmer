@@ -8,10 +8,10 @@ import (
 	"testing"
 	"unicode"
 
+	tea "charm.land/bubbletea/v2"
+
 	"simmer/internal/device"
 	"simmer/internal/ui"
-
-	tea "charm.land/bubbletea/v2"
 )
 
 // press drives a key through the model and delivers the message it produced.

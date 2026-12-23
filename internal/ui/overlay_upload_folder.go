@@ -4,10 +4,10 @@ import (
 	"path"
 	"strings"
 
-	"simmer/internal/device"
-
 	tea "charm.land/bubbletea/v2"
 	"charm.land/lipgloss/v2"
+
+	"simmer/internal/device"
 )
 
 // RequestUploadFolderMsg asks the parent to list a device folder for the

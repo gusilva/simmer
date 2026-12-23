@@ -4,12 +4,12 @@ import (
 	"errors"
 	"testing"
 
+	tea "charm.land/bubbletea/v2"
+
 	"simmer/internal/device"
 	"simmer/internal/ui"
 	"simmer/internal/ui/dbviewer"
 	"simmer/internal/viewstate"
-
-	tea "charm.land/bubbletea/v2"
 )
 
 var (

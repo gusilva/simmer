@@ -4,11 +4,11 @@ import (
 	"fmt"
 	"strings"
 
-	"simmer/internal/device"
-
 	tea "charm.land/bubbletea/v2"
 	"charm.land/lipgloss/v2"
 	"github.com/charmbracelet/x/ansi"
+
+	"simmer/internal/device"
 )
 
 func (m MainPane) renderFiles(innerW, innerH int) string {

@@ -7,14 +7,14 @@ import (
 	"strings"
 	"time"
 
-	"simmer/internal/config"
-	"simmer/internal/theme"
-
 	"charm.land/bubbles/v2/textinput"
 	tea "charm.land/bubbletea/v2"
 	"charm.land/lipgloss/v2"
 	goeditor "github.com/gusilva/goeditor"
 	"github.com/gusilva/goeditor/core"
+
+	"simmer/internal/config"
+	"simmer/internal/theme"
 )
 
 // FileSavedMsg is returned after a save attempt completes.

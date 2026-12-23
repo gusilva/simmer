@@ -3,12 +3,12 @@ package app
 import (
 	"time"
 
+	tea "charm.land/bubbletea/v2"
+
 	"simmer/internal/device"
 	"simmer/internal/ui"
 	"simmer/internal/ui/dbviewer"
 	"simmer/internal/viewstate"
-
-	tea "charm.land/bubbletea/v2"
 )
 
 // The View state and the Active instance (CONTEXT.md, ADR-0002): this file
