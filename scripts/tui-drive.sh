@@ -10,7 +10,13 @@
 #   tui-drive.sh paste TEXT     TEXT as one bracketed paste
 #   tui-drive.sh screen [A B]   the screen as plain text, optionally lines A–B
 #   tui-drive.sh log [N]        last N lines (default 40) of the TRACE log
+#   tui-drive.sh resize COLS ROWS
 #   tui-drive.sh stop
+#
+# -n NAME before the command drives a second instance (two-instance behaviour
+# such as take over): tui-drive.sh -n b start. Instances share the scratch
+# config and View state, and each has its own log. A second instance reuses the
+# binary of the first, so stop them all after changing code.
 #
 # The run is isolated: config and View state live in a scratch directory, so
 # nothing typed reaches the user's own files. --resume copies the user's
@@ -22,14 +28,25 @@
 # so tmux does not take the ";" as its own command separator.
 set -euo pipefail
 
-session=simmer-drive
 scratch=${TMPDIR:-/tmp}/simmer-drive
 pause=${TUI_DRIVE_PAUSE:-0.25}
 repo=$(cd "$(dirname "$0")/.." && pwd)
 
 die() { echo "tui-drive: $*" >&2; exit 1; }
-running() { tmux has-session -t "$session" 2>/dev/null; }
+running() { tmux has-session -t "=$session" 2>/dev/null; }
+# Any instance, whatever its name: they share the scratch directory.
+any_running() { tmux ls -F '#S' 2>/dev/null | grep -q '^simmer-drive-'; }
 need_running() { running || die "not running; use: $0 start"; }
+
+name=main
+if [ "${1:-}" = -n ]; then
+	name=${2:-}
+	[ -n "$name" ] || die "-n needs a name"
+	shift 2
+fi
+session=simmer-drive-$name
+pane="=$session:"
+rundir=$scratch/run/$name
 
 cmd=${1:-}; shift || true
 case "$cmd" in
@@ -43,21 +60,27 @@ start)
 		*) die "unknown start flag: $1" ;;
 		esac
 	done
-	running && tmux kill-session -t "$session"
-	rm -rf "$scratch"
-	mkdir -p "$scratch/config/simmer" "$scratch/state/simmer"
+	running && tmux kill-session -t "=$session"
+	# A second instance joins the first one's files and binary.
+	first=true
+	any_running && first=false
+	$first && rm -rf "$scratch"
+	mkdir -p "$scratch/config/simmer" "$scratch/state/simmer" "$rundir"
 	if $resume; then
+		$first || die "--resume would overwrite the state of the running instance"
 		cp "${XDG_CONFIG_HOME:-$HOME/.config}/simmer/config.toml" "$scratch/config/simmer/" 2>/dev/null || true
 		cp "${XDG_STATE_HOME:-$HOME/.local/state}/simmer/state.json" "$scratch/state/simmer/" 2>/dev/null || true
 	fi
-	(cd "$repo" && go build -o "$scratch/simmer" ./cmd/simmer)
+	if $first; then
+		(cd "$repo" && go build -o "$scratch/simmer" ./cmd/simmer)
+	fi
 
 	args=(--log --log-level TRACE "$@")
-	tmux new-session -d -s "$session" -x "${TUI_DRIVE_COLS:-150}" -y "${TUI_DRIVE_ROWS:-44}" -c "$scratch" \
+	tmux new-session -d -s "$session" -x "${TUI_DRIVE_COLS:-150}" -y "${TUI_DRIVE_ROWS:-44}" -c "$rundir" \
 		env XDG_CONFIG_HOME="$scratch/config" XDG_STATE_HOME="$scratch/state" "$scratch/simmer" "${args[@]}"
 
 	for _ in $(seq 50); do
-		if tmux capture-pane -t "$session" -p | grep -q '[^[:space:]]'; then
+		if tmux capture-pane -t "$pane" -p | grep -q '[^[:space:]]'; then
 			sleep 1 # let the first device scan and any resume land
 			exit 0
 		fi
@@ -69,7 +92,7 @@ start)
 keys)
 	need_running
 	for k in "$@"; do
-		tmux send-keys -t "$session" "$k"
+		tmux send-keys -t "$pane" "$k"
 		sleep "$pause"
 	done
 	;;
@@ -78,10 +101,10 @@ type)
 	need_running
 	text=${1:-}
 	if [ "${text%;}" != "$text" ]; then
-		[ -n "${text%;}" ] && tmux send-keys -t "$session" -l -- "${text%;}"
-		tmux send-keys -t "$session" '\;'
+		[ -n "${text%;}" ] && tmux send-keys -t "$pane" -l -- "${text%;}"
+		tmux send-keys -t "$pane" '\;'
 	else
-		tmux send-keys -t "$session" -l -- "$text"
+		tmux send-keys -t "$pane" -l -- "$text"
 	fi
 	sleep "$pause"
 	;;
@@ -89,29 +112,36 @@ type)
 paste)
 	need_running
 	printf '%s' "${1:-}" | tmux load-buffer -b simmer-drive -
-	tmux paste-buffer -p -d -b simmer-drive -t "$session"
+	tmux paste-buffer -p -d -b simmer-drive -t "$pane"
+	sleep "$pause"
+	;;
+
+resize)
+	need_running
+	[ $# -eq 2 ] || die "usage: resize COLS ROWS"
+	tmux resize-window -t "$pane" -x "$1" -y "$2"
 	sleep "$pause"
 	;;
 
 screen)
 	need_running
 	if [ $# -ge 2 ]; then
-		tmux capture-pane -t "$session" -p | sed -n "$1,$2p"
+		tmux capture-pane -t "$pane" -p | sed -n "$1,$2p"
 	else
-		tmux capture-pane -t "$session" -p
+		tmux capture-pane -t "$pane" -p
 	fi
 	;;
 
 log)
-	tail -n "${1:-40}" "$scratch/simmer.log" 2>/dev/null || die "no log yet at $scratch/simmer.log"
+	tail -n "${1:-40}" "$rundir/simmer.log" 2>/dev/null || die "no log yet at $rundir/simmer.log"
 	;;
 
 stop)
-	running && tmux kill-session -t "$session"
+	running && tmux kill-session -t "=$session"
 	;;
 
 *)
-	sed -n '3,22p' "$0" | sed 's/^# \{0,1\}//'
+	sed -n '/^# Drives/,/^set /{/^set /!p;}' "$0" | sed 's/^# \{0,1\}//'
 	exit 2
 	;;
 esac

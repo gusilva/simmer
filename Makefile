@@ -5,7 +5,7 @@ GO ?= go
 BINARY ?= simmer
 DEADCODE ?= golang.org/x/tools/cmd/deadcode@v0.52.0
 
-.PHONY: build run test test-race lint fmt-check vet deadcode exclusions home-writes check check-device tidy clean
+.PHONY: build run test test-race lint fmt-check vet snapshot deadcode exclusions home-writes check check-device tidy clean
 
 ## build: compile the CLI
 build:
@@ -25,6 +25,15 @@ test:
 ## test-race: unit tests under the race detector, as CI runs them
 test-race:
 	$(GO) test -race -coverprofile=coverage.out -covermode=atomic ./...
+
+## snapshot: print one screen as text, e.g. make snapshot SCREEN=files W=86 H=24
+#
+# Screens are the layout sweep's fixtures; an unknown SCREEN lists them.
+SCREEN ?= apps
+snapshot:
+	@out=$$(SNAPSHOT_SCREEN='$(SCREEN)' SNAPSHOT_W='$(W)' SNAPSHOT_H='$(H)' \
+		$(GO) test -v -count=1 -run '^TestSnapshot$$' ./internal/app); status=$$?; \
+		printf '%s\n' "$$out" | grep -vE '^(=== |--- |PASS$$|ok )'; exit $$status
 
 ## vet: go vet
 vet:
