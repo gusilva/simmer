@@ -301,7 +301,7 @@ func (m InstallAppModal) View() string {
 		title = "Rebuild " + m.rebuildApp.Label()
 	}
 	var b strings.Builder
-	b.WriteString(lipgloss.NewStyle().Foreground(ColorAccent).Background(ColorBg).Bold(true).Render(title))
+	b.WriteString(lipgloss.NewStyle().Foreground(ColorAccent).Background(ColorBg).Bold(true).Render(truncateName(title, innerW)))
 	b.WriteString("\n\n")
 
 	switch m.step {
@@ -311,12 +311,13 @@ func (m InstallAppModal) View() string {
 		b.WriteString(dirStyle.Render(truncateName(m.fp.CurrentDirectory, innerW)))
 		b.WriteString("\n\n")
 
-		// File picker rows (apply bg for consistent colouring).
+		// File picker rows (apply bg for consistent colouring). Long names are
+		// clipped: wrapping them would grow the box past the terminal.
 		for i, line := range strings.Split(m.fp.View(), "\n") {
 			if i >= installPickerH {
 				break
 			}
-			b.WriteString(lipgloss.NewStyle().Background(ColorBg).Render(line))
+			b.WriteString(lipgloss.NewStyle().Background(ColorBg).MaxWidth(innerW).Render(line))
 			b.WriteString("\n")
 		}
 		b.WriteString("\n")

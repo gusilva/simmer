@@ -129,7 +129,7 @@ func doctorLines(checks []device.HealthCheck, w int) []string {
 		// the detail column rather than being cut off.
 		leadW := lipgloss.Width(lead)
 		hang := strings.Repeat(" ", leadW)
-		for i, ln := range strings.Split(ansi.Wordwrap(c.Detail, max(w-leadW, 8), " /·"), "\n") {
+		for i, ln := range strings.Split(ansi.Wrap(c.Detail, max(w-leadW, 8), " /·"), "\n") {
 			if i == 0 {
 				out = append(out, lead+detail.Render(ln))
 			} else {
@@ -137,7 +137,7 @@ func doctorLines(checks []device.HealthCheck, w int) []string {
 			}
 		}
 		if c.Fix != "" {
-			for _, ln := range strings.Split(ansi.Wordwrap("→ "+c.Fix, max(w-leadW, 8), " /"), "\n") {
+			for _, ln := range strings.Split(ansi.Wrap("→ "+c.Fix, max(w-leadW, 8), " /"), "\n") {
 				out = append(out, hang+fix.Render(ln))
 			}
 		}

@@ -121,57 +121,20 @@ func TestLayout_FilesPanelFitsAtEveryWidth(t *testing.T) {
 }
 
 // Every screen, with names long enough to need truncating, must fill the
-// terminal exactly at every supported width and at several heights.
+// terminal exactly at every supported size.
 func TestLayout_EveryScreenFitsAtEverySupportedSize(t *testing.T) {
-	long := "com.android.adservices.api.something.very.long.package.name"
-	devs := []device.Device{
-		{ID: "d", Name: "Pixel 9 Pro API 35 with an unusually long AVD name", Platform: device.PlatformAndroid,
-			Kind: device.KindVirtual, Status: device.StatusRunning, Version: "35"},
-		{ID: "i", Name: "iPad Pro 13-inch (M5) with a long simulator name", Platform: device.PlatformIOS,
-			Kind: device.KindVirtual, Status: device.StatusOff, Version: "26.2"},
-	}
-	apps := []device.App{{BundleID: long, Name: "An App With A Rather Long Display Name", Type: "User"}}
-	matches := []device.FileMatch{{Name: long + ".db", Path: "/data/data/" + long + "/databases/" + long + ".db", Size: 1 << 20}}
-
-	screens := map[string]func(m model) model{
-		"apps": func(m model) model { return m },
-		"files": func(m model) model {
-			m.mainPane.ShowFilesPanel()
-			m.mainPane.SetTree(&device.FileNode{Name: "/", Path: "/", IsDir: true,
-				Children: []device.FileNode{{Name: long, Path: "/" + long, IsDir: true}}})
-			return m
-		},
-		"search": func(m model) model {
-			m.mainPane.ShowFilesPanel()
-			m.mainPane.SetFileSearchResults(long, matches)
-			return m
-		},
-		"db": func(m model) model {
-			m, _ = step(t, m, ui.ShowSQLiteViewerMsg{Device: devs[0], DBPath: matches[0].Path, DBName: matches[0].Name})
-			return m
-		},
-	}
-	for name, open := range screens {
-		for _, h := range []int{minTermHeight, 31, 50} {
+	for name, open := range screens(t) {
+		t.Run(name, func(t *testing.T) {
 			// Every width where truncation decisions flip, then a sample of
 			// wide terminals.
 			for w := minTermWidth; w <= 200; w = nextWidth(w) {
-				m := newTestModel()
-				for _, msg := range []tea.Msg{
-					tea.WindowSizeMsg{Width: w, Height: h},
-					discoveryMsg{Devices: devs},
-					ui.LoadDeviceMsg{Device: devs[0]},
-					appsListMsg{device: devs[0], apps: apps},
-				} {
-					m, _ = step(t, m, msg)
-				}
-				m = open(m)
-				t.Run(name, func(t *testing.T) { assertFrame(t, m) })
-				if t.Failed() {
-					return
-				}
+				assertFrame(t, open(screenModel(t, w, minTermHeight)))
 			}
-		}
+			// Taller terminals change what is listed, not where rows are cut.
+			for _, sz := range [][2]int{{minTermWidth, 31}, {120, 50}, {200, 60}} {
+				assertFrame(t, open(screenModel(t, sz[0], sz[1])))
+			}
+		})
 	}
 }
 
