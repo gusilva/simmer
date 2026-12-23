@@ -5,7 +5,7 @@ GO ?= go
 BINARY ?= simmer
 DEADCODE ?= golang.org/x/tools/cmd/deadcode@v0.52.0
 
-.PHONY: build run test test-race lint fmt-check vet snapshot deadcode exclusions home-writes check check-device tidy clean
+.PHONY: build run test test-race lint fmt-check vet snapshot hooks deadcode exclusions home-writes check check-device tidy clean
 
 ## build: compile the CLI
 build:
@@ -46,11 +46,14 @@ vet:
 # scope silently passes when the base is wrong, which is how two findings
 # reached CI.
 lint:
-	@if command -v golangci-lint >/dev/null; then \
-		golangci-lint run; \
-	else \
-		echo "skipping lint: golangci-lint is not installed"; \
-	fi
+	@command -v golangci-lint >/dev/null || { \
+		echo "golangci-lint is not installed: brew install golangci-lint (CI runs v2.14.0)"; \
+		exit 1; }
+	golangci-lint run
+
+## hooks: opt in to the pre-commit hook in .githooks/
+hooks:
+	git config core.hooksPath .githooks
 
 ## fmt-check: fail when anything is unformatted
 fmt-check:
